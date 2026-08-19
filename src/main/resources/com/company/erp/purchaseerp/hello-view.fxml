@@ -1,16 +1,208 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
-
 <?import javafx.scene.control.Button?>
-<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.company.erp.purchaseerp.HelloController">
-  <padding>
-    <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
-  </padding>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TitledPane?>
 
-  <Label fx:id="welcomeText"/>
-  <Button text="Hello!" onAction="#onHelloButtonClick"/>
-</VBox>
+<BorderPane styleClass="root-layout" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.company.erp.purchaseerp.controller.HelloController">
+
+    <top>
+        <Label text="請採管理系統"
+               styleClass="page-title">
+            <BorderPane.margin>
+                <Insets top="25" right="25" bottom="25" left="25"/>
+            </BorderPane.margin>
+        </Label>
+    </top>
+
+    <left>
+        <VBox spacing="9"
+              prefWidth="250"
+              styleClass="sidebar">
+            <padding>
+                <Insets top="22" right="16" bottom="22" left="16"/>
+            </padding>
+
+            <Button fx:id="purchaseRequestButton"
+                    text="新增請購單"
+                    maxWidth="Infinity"
+                    onAction="#onPurchaseRequestButtonClick"/>
+
+            <TitledPane text="主檔管理"
+                        expanded="false"
+                        maxWidth="Infinity"
+                        styleClass="nav-group">
+                <content>
+                    <VBox spacing="5" styleClass="nav-submenu">
+                        <Button text="組織與職稱" maxWidth="Infinity"
+                                onAction="#onDepartmentButtonClick"/>
+                        <Button fx:id="userManagementButton" text="使用者管理"
+                                maxWidth="Infinity" onAction="#onUserManagementButtonClick"/>
+                        <Button text="品項主檔" maxWidth="Infinity"
+                                onAction="#onCatalogManagementButtonClick"/>
+                        <Button text="品項類型／分類／單位" maxWidth="Infinity"
+                                onAction="#onCatalogReferenceButtonClick"/>
+                        <Button text="供應商主檔" maxWidth="Infinity"
+                                onAction="#onSupplierManagementButtonClick"/>
+                    </VBox>
+                </content>
+            </TitledPane>
+
+            <Button text="採購管理"
+                    maxWidth="Infinity"
+                    disable="true"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button fx:id="logoutButton"
+                    text="登出"
+                    maxWidth="Infinity"
+                    styleClass="button danger-button"
+                    onAction="#onLogoutButtonClick"/>
+
+            <Button text="離開系統"
+                    maxWidth="Infinity"
+                    styleClass="button danger-button"
+                    onAction="#onExitButtonClick"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="10">
+            <padding>
+                <Insets top="25" right="25" bottom="25" left="25"/>
+            </padding>
+
+            <Label fx:id="statusLabel"
+                   text="基礎資料已載入"
+                   styleClass="status-label"/>
+
+            <TabPane tabClosingPolicy="UNAVAILABLE"
+                     VBox.vgrow="ALWAYS">
+
+                <Tab text="部門管理">
+                    <VBox spacing="15">
+                        <padding>
+                            <Insets top="20" right="20" bottom="20" left="20"/>
+                        </padding>
+
+                        <Label text="部門資料"
+                               styleClass="section-title"/>
+
+                        <HBox fx:id="departmentManagementBox"
+                              spacing="10">
+                            <TextField fx:id="departmentCodeField"
+                                       promptText="部門代碼，例如 HR"
+                                       prefWidth="180"/>
+
+                            <TextField fx:id="departmentNameField"
+                                       promptText="部門名稱，例如 人資部"
+                                       prefWidth="260"/>
+
+                            <Button text="新增部門"
+                                    styleClass="primary-button"
+                                    onAction="#onAddDepartmentButtonClick"/>
+                        </HBox>
+
+                        <TableView fx:id="departmentTable"
+                                   VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="idColumn"
+                                             text="ID"
+                                             prefWidth="80"/>
+
+                                <TableColumn fx:id="codeColumn"
+                                             text="部門代碼"
+                                             prefWidth="150"/>
+
+                                <TableColumn fx:id="nameColumn"
+                                             text="部門名稱"
+                                             prefWidth="280"/>
+
+                                <TableColumn fx:id="activeColumn"
+                                             text="啟用狀態"
+                                             prefWidth="120"/>
+
+                                <TableColumn fx:id="departmentActionColumn"
+                                             text="操作"
+                                             prefWidth="190"
+                                             sortable="false"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </Tab>
+
+                <Tab text="職稱管理">
+                    <VBox spacing="15">
+                        <padding>
+                            <Insets top="20" right="20" bottom="20" left="20"/>
+                        </padding>
+
+                        <Label text="職稱資料"
+                               styleClass="section-title"/>
+
+                        <HBox fx:id="positionManagementBox"
+                              spacing="10">
+                            <TextField fx:id="positionCodeField"
+                                       promptText="職稱代碼，例如 SUPERVISOR"
+                                       prefWidth="210"/>
+
+                            <TextField fx:id="positionNameField"
+                                       promptText="職稱名稱，例如 課長"
+                                       prefWidth="240"/>
+
+                            <TextField fx:id="positionLevelOrderField"
+                                       promptText="職級順序，例如 60"
+                                       prefWidth="180"/>
+
+                            <Button text="新增職稱"
+                                    styleClass="primary-button"
+                                    onAction="#onAddPositionButtonClick"/>
+                        </HBox>
+
+                        <Label text="職級順序數字越大，代表排序越前面；只用於顯示順序，不等於系統權限。"
+                               wrapText="true"/>
+
+                        <TableView fx:id="positionTable"
+                                   VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="positionCodeColumn"
+                                             text="職稱代碼"
+                                             prefWidth="200"/>
+
+                                <TableColumn fx:id="positionNameColumn"
+                                             text="職稱名稱"
+                                             prefWidth="280"/>
+
+                                <TableColumn fx:id="positionLevelColumn"
+                                             text="職級順序"
+                                             prefWidth="130"/>
+
+                                <TableColumn fx:id="positionActiveColumn"
+                                             text="啟用狀態"
+                                             prefWidth="120"/>
+
+                                <TableColumn fx:id="positionActionColumn"
+                                             text="操作"
+                                             prefWidth="190"
+                                             sortable="false"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </Tab>
+            </TabPane>
+        </VBox>
+    </center>
+
+</BorderPane>

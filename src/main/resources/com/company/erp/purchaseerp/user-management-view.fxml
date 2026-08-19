@@ -1,14 +1,204 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.company.erp.purchaseerp.controller.UserManagementController"
+            styleClass="root-layout">
 
-</AnchorPane>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15">
+            <padding>
+                <Insets top="20" right="25" bottom="15" left="25"/>
+            </padding>
+
+            <Button text="← 返回主畫面"
+                    styleClass="secondary-button"
+                    onAction="#onBackButtonClick"/>
+
+            <Label text="使用者管理"
+                   styleClass="page-title"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="10">
+            <padding>
+                <Insets top="5" right="25" bottom="25" left="25"/>
+            </padding>
+
+            <Label fx:id="messageLabel"
+                   text=""
+                   wrapText="true"
+                   styleClass="error-label"/>
+
+            <TabPane tabClosingPolicy="UNAVAILABLE"
+                     VBox.vgrow="ALWAYS">
+
+                <Tab text="使用者清單">
+                    <VBox spacing="12"
+                          styleClass="form-card">
+                        <padding>
+                            <Insets top="20" right="20" bottom="20" left="20"/>
+                        </padding>
+
+                        <Label text="所有使用者"
+                               styleClass="section-title"/>
+
+                        <FlowPane hgap="10"
+                                  vgap="10"
+                                  alignment="CENTER_LEFT">
+                            <TextField fx:id="userSearchField"
+                                       promptText="搜尋帳號或姓名"
+                                       prefWidth="190"/>
+
+                            <ComboBox fx:id="departmentFilterComboBox"
+                                      promptText="全部部門"
+                                      prefWidth="170"/>
+
+                            <ComboBox fx:id="positionFilterComboBox"
+                                      promptText="全部職稱"
+                                      prefWidth="160"/>
+
+                            <ComboBox fx:id="roleFilterComboBox"
+                                      promptText="全部角色"
+                                      prefWidth="170"/>
+
+                            <ComboBox fx:id="statusFilterComboBox"
+                                      prefWidth="130"/>
+
+                            <Button text="清除篩選"
+                                    styleClass="secondary-button"
+                                    onAction="#onClearUserFilters"/>
+
+                            <Label fx:id="resultCountLabel"
+                                   text="顯示 0 / 0 筆"/>
+                        </FlowPane>
+
+                        <TableView fx:id="userTable"
+                                   minHeight="450"
+                                   VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="usernameColumn"
+                                             text="帳號"
+                                             prefWidth="130"/>
+
+                                <TableColumn fx:id="displayNameColumn"
+                                             text="姓名"
+                                             prefWidth="130"/>
+
+                                <TableColumn fx:id="departmentColumn"
+                                             text="部門"
+                                             prefWidth="170"/>
+
+                                <TableColumn fx:id="positionColumn"
+                                             text="職稱"
+                                             prefWidth="140"/>
+
+                                <TableColumn fx:id="rolesColumn"
+                                             text="角色"
+                                             prefWidth="220"/>
+
+                                <TableColumn fx:id="activeColumn"
+                                             text="狀態"
+                                             prefWidth="90"/>
+
+                                <TableColumn fx:id="actionColumn"
+                                             text="操作"
+                                             prefWidth="290"
+                                             sortable="false"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </Tab>
+
+                <Tab text="新增使用者">
+                    <ScrollPane fitToWidth="true"
+                                styleClass="transparent-scroll-pane">
+                        <VBox alignment="TOP_CENTER">
+                            <padding>
+                                <Insets top="20" right="20" bottom="35" left="20"/>
+                            </padding>
+
+                            <VBox maxWidth="650"
+                                  spacing="16"
+                                  styleClass="form-card">
+                                <padding>
+                                    <Insets top="30" right="35" bottom="30" left="35"/>
+                                </padding>
+
+                                <Label text="建立新的系統帳號"
+                                       styleClass="section-title"/>
+
+                                <VBox spacing="7">
+                                    <Label text="登入帳號"/>
+                                    <TextField fx:id="usernameField"
+                                               promptText="例如 requester01"/>
+                                </VBox>
+
+                                <VBox spacing="7">
+                                    <Label text="使用者名稱"/>
+                                    <TextField fx:id="displayNameField"
+                                               promptText="例如 王小明"/>
+                                </VBox>
+
+                                <VBox spacing="7">
+                                    <Label text="所屬部門"/>
+                                    <ComboBox fx:id="departmentComboBox"
+                                              promptText="請選擇部門"
+                                              maxWidth="Infinity"/>
+                                </VBox>
+
+                                <VBox spacing="7">
+                                    <Label text="職稱"/>
+                                    <ComboBox fx:id="positionComboBox"
+                                              promptText="請選擇職稱"
+                                              maxWidth="Infinity"/>
+                                </VBox>
+
+                                <VBox spacing="7">
+                                    <Label text="角色（可複選）"/>
+                                    <VBox fx:id="roleCheckBoxContainer"
+                                          spacing="8"
+                                          styleClass="role-container"/>
+                                </VBox>
+
+                                <VBox spacing="7">
+                                    <Label text="臨時密碼"/>
+                                    <PasswordField fx:id="temporaryPasswordField"
+                                                   promptText="至少 12 個字元"/>
+                                </VBox>
+
+                                <VBox spacing="7">
+                                    <Label text="確認臨時密碼"/>
+                                    <PasswordField fx:id="confirmPasswordField"
+                                                   promptText="再次輸入臨時密碼"/>
+                                </VBox>
+
+                                <Button text="建立使用者"
+                                        maxWidth="Infinity"
+                                        defaultButton="true"
+                                        styleClass="primary-button"
+                                        onAction="#onCreateUserButtonClick"/>
+                            </VBox>
+                        </VBox>
+                    </ScrollPane>
+                </Tab>
+            </TabPane>
+        </VBox>
+    </center>
+</BorderPane>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.company.erp.purchaseerp.controller.CatalogManagementController"
+            styleClass="root-layout">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15">
+            <padding><Insets top="20" right="25" bottom="15" left="25"/></padding>
+            <Button text="← 返回主畫面"
+                    styleClass="secondary-button"
+                    onAction="#onBackButtonClick"/>
+            <Label text="品項主檔" styleClass="page-title"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="10">
+            <padding><Insets top="5" right="25" bottom="25" left="25"/></padding>
+
+            <Label fx:id="messageLabel" text="" wrapText="true"/>
+
+            <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+                <Tab text="品項查詢">
+                    <VBox spacing="12" styleClass="form-card">
+                        <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <TextField fx:id="searchField"
+                                       promptText="搜尋代碼、品名、分類、規格或供應商"
+                                       prefWidth="380"
+                                       onAction="#onSearchButtonClick"/>
+                            <ComboBox fx:id="statusComboBox" prefWidth="130"/>
+                            <Button text="搜尋"
+                                    styleClass="primary-button"
+                                    onAction="#onSearchButtonClick"/>
+                            <Button text="清除"
+                                    styleClass="secondary-button"
+                                    onAction="#onClearSearchButtonClick"/>
+                            <Label fx:id="resultLabel" text="顯示 0 筆品項"/>
+                        </HBox>
+
+                        <TableView fx:id="itemTable" VBox.vgrow="ALWAYS" minHeight="450">
+                            <columns>
+                                <TableColumn fx:id="codeColumn" text="品項代碼" prefWidth="130"/>
+                                <TableColumn fx:id="nameColumn" text="品名" prefWidth="170"/>
+                                <TableColumn fx:id="categoryColumn" text="品項類型" prefWidth="140"/>
+                                <TableColumn fx:id="categoryOneColumn" text="大分類" prefWidth="170"/>
+                                <TableColumn fx:id="categoryTwoColumn" text="中分類" prefWidth="170"/>
+                                <TableColumn fx:id="categoryThreeColumn" text="小分類" prefWidth="150"/>
+                                <TableColumn fx:id="specificationColumn" text="規格" prefWidth="220"/>
+                                <TableColumn fx:id="unitColumn" text="採購單位" prefWidth="120"/>
+                                <TableColumn fx:id="conversionUnitColumn" text="轉換單位" prefWidth="120"/>
+                                <TableColumn fx:id="priceColumn" text="參考價格" prefWidth="130"/>
+                                <TableColumn fx:id="supplierColumn" text="預設供應商" prefWidth="190"/>
+                                <TableColumn fx:id="activeColumn" text="狀態" prefWidth="75"/>
+                                <TableColumn fx:id="actionColumn"
+                                             text="操作"
+                                             prefWidth="160"
+                                             sortable="false"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </Tab>
+
+                <Tab fx:id="addTab" text="新增品項">
+                    <ScrollPane fitToWidth="true" styleClass="transparent-scroll-pane">
+                        <VBox alignment="TOP_CENTER">
+                            <padding><Insets top="20" right="20" bottom="35" left="20"/></padding>
+
+                            <VBox maxWidth="700" spacing="15" styleClass="form-card">
+                                <padding><Insets top="28" right="35" bottom="28" left="35"/></padding>
+
+                                <Label text="建立品項主檔" styleClass="section-title"/>
+
+                                <Label text="品項代碼"/>
+                                <TextField fx:id="itemCodeField"
+                                           promptText="例如 IT-NB-002，建立後不可修改"/>
+
+                                <Label text="品名"/>
+                                <TextField fx:id="itemNameField"/>
+
+                                <Label text="分類"/>
+                                <TextField fx:id="categoryField" promptText="選填"/>
+
+                                <Label text="規格"/>
+                                <TextArea fx:id="specificationArea"
+                                          prefRowCount="3"
+                                          wrapText="true"
+                                          promptText="選填"/>
+
+                                <HBox spacing="12">
+                                    <VBox spacing="7" HBox.hgrow="ALWAYS">
+                                        <Label text="單位"/>
+                                        <TextField fx:id="unitField" promptText="台、個、箱"/>
+                                    </VBox>
+                                    <VBox spacing="7" HBox.hgrow="ALWAYS">
+                                        <Label text="參考價格"/>
+                                        <TextField fx:id="priceField" promptText="例如 35000"/>
+                                    </VBox>
+                                    <VBox spacing="7">
+                                        <Label text="幣別"/>
+                                        <ComboBox fx:id="currencyComboBox" prefWidth="120"/>
+                                    </VBox>
+                                </HBox>
+
+                                <Label text="預設供應商"/>
+                                <ComboBox fx:id="supplierComboBox"
+                                          maxWidth="Infinity"
+                                          promptText="選填"/>
+
+                                <Label text="備註"/>
+                                <TextArea fx:id="remarkArea"
+                                          prefRowCount="3"
+                                          wrapText="true"
+                                          promptText="選填"/>
+
+                                <Button text="新增品項"
+                                        maxWidth="Infinity"
+                                        styleClass="primary-button"
+                                        onAction="#onCreateButtonClick"/>
+                            </VBox>
+                        </VBox>
+                    </ScrollPane>
+                </Tab>
+
+                <Tab fx:id="importTab" text="Excel 匯入">
+                    <VBox spacing="14" styleClass="form-card">
+                        <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+                        <Label text="Excel 商品匯入" styleClass="section-title"/>
+                        <Label text="先選擇 .xlsx 檔案並預覽。確認前不會寫入資料庫；錯誤與重複資料不會匯入。"
+                               wrapText="true"/>
+
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <TextField fx:id="importFileField"
+                                       editable="false"
+                                       promptText="尚未選擇 Excel 檔案"
+                                       HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="chooseImportFileButton"
+                                    text="選擇檔案"
+                                    styleClass="secondary-button"
+                                    onAction="#onChooseImportFileButtonClick"/>
+                            <Button fx:id="previewImportButton"
+                                    text="檢查並預覽"
+                                    styleClass="secondary-button"
+                                    onAction="#onPreviewImportButtonClick"/>
+                            <Button fx:id="confirmImportButton"
+                                    text="確認匯入可用資料"
+                                    styleClass="primary-button"
+                                    onAction="#onConfirmImportButtonClick"/>
+                        </HBox>
+
+                        <Label fx:id="importSummaryLabel"
+                               text="尚未載入資料"
+                               styleClass="section-title"/>
+
+                        <TableView fx:id="importTable" VBox.vgrow="ALWAYS" minHeight="470">
+                            <placeholder>
+                                <Label text="選擇 Excel 後按「檢查並預覽」"/>
+                            </placeholder>
+                            <columns>
+                                <TableColumn fx:id="importRowColumn" text="Excel 列" prefWidth="75"/>
+                                <TableColumn fx:id="importCodeColumn" text="產生代碼" prefWidth="145"/>
+                                <TableColumn fx:id="importNameColumn" text="品項名稱" prefWidth="220"/>
+                                <TableColumn fx:id="importCategoryColumn" text="品項類型" prefWidth="100"/>
+                                <TableColumn fx:id="importSpecificationColumn" text="規格" prefWidth="180"/>
+                                <TableColumn fx:id="importUnitColumn" text="採購單位" prefWidth="90"/>
+                                <TableColumn fx:id="importPriceColumn" text="初次報價" prefWidth="100"/>
+                                <TableColumn fx:id="importStatusColumn" text="檢查結果" prefWidth="90"/>
+                                <TableColumn fx:id="importMessageColumn" text="說明" prefWidth="260"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </Tab>
+            </TabPane>
+        </VBox>
+    </center>
+</BorderPane>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.company.erp.purchaseerp.controller.CatalogReferenceController"
+            styleClass="root-layout">
+    <top><HBox alignment="CENTER_LEFT" spacing="15"><padding><Insets top="20" right="25" bottom="15" left="25"/></padding>
+        <Button text="← 返回主畫面" styleClass="secondary-button" onAction="#onBackButtonClick"/>
+        <Label text="商品分類與單位主檔" styleClass="page-title"/>
+    </HBox></top>
+    <center><VBox spacing="10"><padding><Insets top="5" right="25" bottom="25" left="25"/></padding>
+        <Label fx:id="messageLabel" wrapText="true"/>
+        <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+            <Tab text="品項類型">
+                <VBox spacing="12" styleClass="form-card"><padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                    <Label text="品項類型同時決定商品是否需要批號與效期管理。代碼由 MES 對照表建立。" wrapText="true"/>
+                    <TableView fx:id="productTypeTable" VBox.vgrow="ALWAYS" minHeight="450"><columns>
+                        <TableColumn fx:id="productTypeCodeColumn" text="類型代碼" prefWidth="150"/>
+                        <TableColumn fx:id="productTypeNameColumn" text="類型名稱" prefWidth="280"/>
+                        <TableColumn fx:id="productTypeLotColumn" text="批號管理" prefWidth="150"/>
+                        <TableColumn fx:id="productTypeExpiryColumn" text="效期管理" prefWidth="150"/>
+                        <TableColumn fx:id="productTypeActionColumn" text="操作" prefWidth="150" sortable="false"/>
+                    </columns></TableView>
+                </VBox>
+            </Tab>
+            <Tab text="商品分類">
+                <VBox spacing="12" styleClass="form-card"><padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <ToggleButton fx:id="bigCategoryButton" text="大分類" selected="true" onAction="#onShowBigCategories"/>
+                        <ToggleButton fx:id="middleCategoryButton" text="中分類" onAction="#onShowMiddleCategories"/>
+                        <ToggleButton fx:id="smallCategoryButton" text="小分類" onAction="#onShowSmallCategories"/>
+                        <Label text="一次只顯示一個分類層級"/>
+                    </HBox>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <TextField fx:id="categorySearchField" promptText="搜尋分類代碼、名稱或上層分類" prefWidth="360" onAction="#onSearchCategoryClick"/>
+                        <ComboBox fx:id="categoryStatusComboBox" prefWidth="120"/>
+                        <Button text="搜尋" styleClass="primary-button" onAction="#onSearchCategoryClick"/>
+                        <Button text="清除" styleClass="secondary-button" onAction="#onClearCategoryClick"/>
+                        <Label fx:id="categoryResultLabel"/>
+                    </HBox>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <ComboBox fx:id="categoryLevelComboBox" prefWidth="140"/>
+                        <ComboBox fx:id="categoryParentComboBox" prefWidth="260" promptText="選擇上層分類"/>
+                        <TextField fx:id="categoryCodeField" prefWidth="150" promptText="分類代碼"/>
+                        <TextField fx:id="categoryNameField" prefWidth="240" promptText="分類名稱"/>
+                        <Button text="新增分類" styleClass="primary-button" onAction="#onCreateCategoryClick"/>
+                    </HBox>
+                    <Label text="大分類不需要上層；中分類選大分類；小分類選中分類。代碼建立後不可修改。" wrapText="true"/>
+                    <TableView fx:id="categoryTable" VBox.vgrow="ALWAYS" minHeight="450"><columns>
+                        <TableColumn fx:id="categoryLevelColumn" text="層級" prefWidth="90"/>
+                        <TableColumn fx:id="categoryCodeColumn" text="分類代碼" prefWidth="130"/>
+                        <TableColumn fx:id="categoryNameColumn" text="分類名稱" prefWidth="260"/>
+                        <TableColumn fx:id="categoryParentColumn" text="上層分類" prefWidth="260"/>
+                        <TableColumn fx:id="categoryActiveColumn" text="狀態" prefWidth="80"/>
+                        <TableColumn fx:id="categoryActionColumn" text="操作" prefWidth="190" sortable="false"/>
+                    </columns></TableView>
+                </VBox>
+            </Tab>
+            <Tab text="單位主檔">
+                <VBox spacing="12" styleClass="form-card"><padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <TextField fx:id="unitSearchField" promptText="搜尋單位代碼或名稱" prefWidth="360" onAction="#onSearchUnitClick"/>
+                        <ComboBox fx:id="unitStatusComboBox" prefWidth="120"/>
+                        <Button text="搜尋" styleClass="primary-button" onAction="#onSearchUnitClick"/>
+                        <Button text="清除" styleClass="secondary-button" onAction="#onClearUnitClick"/>
+                        <Label fx:id="unitResultLabel"/>
+                    </HBox>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <TextField fx:id="unitCodeField" prefWidth="180" promptText="單位代碼，例如 U003"/>
+                        <TextField fx:id="unitNameField" prefWidth="260" promptText="單位名稱，例如 包"/>
+                        <Button text="新增單位" styleClass="primary-button" onAction="#onCreateUnitClick"/>
+                    </HBox>
+                    <Label text="Excel 只有單位代碼，請依公司正式對照資料把「待補名稱」改成正確名稱。" wrapText="true"/>
+                    <TableView fx:id="unitTable" VBox.vgrow="ALWAYS" minHeight="450"><columns>
+                        <TableColumn fx:id="unitCodeColumn" text="單位代碼" prefWidth="180"/>
+                        <TableColumn fx:id="unitNameColumn" text="單位名稱" prefWidth="320"/>
+                        <TableColumn fx:id="unitActiveColumn" text="狀態" prefWidth="100"/>
+                        <TableColumn fx:id="unitActionColumn" text="操作" prefWidth="200" sortable="false"/>
+                    </columns></TableView>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </VBox></center>
+</BorderPane>

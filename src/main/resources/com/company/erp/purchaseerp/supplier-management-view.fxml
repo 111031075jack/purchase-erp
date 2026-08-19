@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.company.erp.purchaseerp.controller.SupplierManagementController"
+            styleClass="root-layout">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15">
+            <padding><Insets top="20" right="25" bottom="15" left="25"/></padding>
+            <Button text="← 返回主畫面" styleClass="secondary-button" onAction="#onBackButtonClick"/>
+            <Label text="供應商主檔" styleClass="page-title"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="10">
+            <padding><Insets top="5" right="25" bottom="25" left="25"/></padding>
+            <Label fx:id="messageLabel" text="" wrapText="true"/>
+
+            <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+                <Tab text="供應商查詢">
+                    <VBox spacing="12" styleClass="form-card">
+                        <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <TextField fx:id="searchField"
+                                       promptText="搜尋代碼、名稱、統編或聯絡人"
+                                       prefWidth="380"
+                                       onAction="#onSearchButtonClick"/>
+                            <ComboBox fx:id="statusComboBox" prefWidth="130"/>
+                            <Button text="搜尋" styleClass="primary-button" onAction="#onSearchButtonClick"/>
+                            <Button text="清除" styleClass="secondary-button" onAction="#onClearButtonClick"/>
+                            <Label fx:id="resultLabel" text="顯示 0 筆供應商"/>
+                        </HBox>
+
+                        <TableView fx:id="supplierTable" VBox.vgrow="ALWAYS" minHeight="450">
+                            <columns>
+                                <TableColumn fx:id="codeColumn" text="供應商代碼" prefWidth="140"/>
+                                <TableColumn fx:id="nameColumn" text="供應商名稱" prefWidth="220"/>
+                                <TableColumn fx:id="taxIdColumn" text="統一編號" prefWidth="110"/>
+                                <TableColumn fx:id="contactColumn" text="聯絡人" prefWidth="110"/>
+                                <TableColumn fx:id="phoneColumn" text="電話" prefWidth="140"/>
+                                <TableColumn fx:id="emailColumn" text="Email" prefWidth="210"/>
+                                <TableColumn fx:id="activeColumn" text="狀態" prefWidth="75"/>
+                                <TableColumn fx:id="actionColumn" text="操作" prefWidth="160" sortable="false"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </Tab>
+
+                <Tab fx:id="addTab" text="新增供應商">
+                    <ScrollPane fitToWidth="true" styleClass="transparent-scroll-pane">
+                        <VBox alignment="TOP_CENTER">
+                            <padding><Insets top="20" right="20" bottom="35" left="20"/></padding>
+                            <VBox maxWidth="700" spacing="14" styleClass="form-card">
+                                <padding><Insets top="28" right="35" bottom="28" left="35"/></padding>
+                                <Label text="建立供應商主檔" styleClass="section-title"/>
+
+                                <Label text="供應商代碼"/>
+                                <TextField fx:id="codeField" promptText="例如 SUP-IT-002，建立後不可修改"/>
+
+                                <Label text="供應商名稱"/>
+                                <TextField fx:id="nameField"/>
+
+                                <HBox spacing="12">
+                                    <VBox spacing="7" HBox.hgrow="ALWAYS">
+                                        <Label text="統一編號"/>
+                                        <TextField fx:id="taxIdField" promptText="選填"/>
+                                    </VBox>
+                                    <VBox spacing="7" HBox.hgrow="ALWAYS">
+                                        <Label text="聯絡人"/>
+                                        <TextField fx:id="contactField" promptText="選填"/>
+                                    </VBox>
+                                </HBox>
+
+                                <HBox spacing="12">
+                                    <VBox spacing="7" HBox.hgrow="ALWAYS">
+                                        <Label text="電話"/>
+                                        <TextField fx:id="phoneField" promptText="選填"/>
+                                    </VBox>
+                                    <VBox spacing="7" HBox.hgrow="ALWAYS">
+                                        <Label text="Email"/>
+                                        <TextField fx:id="emailField" promptText="選填"/>
+                                    </VBox>
+                                </HBox>
+
+                                <Label text="地址"/>
+                                <TextArea fx:id="addressArea" prefRowCount="2" wrapText="true" promptText="選填"/>
+
+                                <Label text="備註"/>
+                                <TextArea fx:id="remarkArea" prefRowCount="3" wrapText="true" promptText="選填"/>
+
+                                <Button text="新增供應商"
+                                        maxWidth="Infinity"
+                                        styleClass="primary-button"
+                                        onAction="#onCreateButtonClick"/>
+                            </VBox>
+                        </VBox>
+                    </ScrollPane>
+                </Tab>
+            </TabPane>
+        </VBox>
+    </center>
+</BorderPane>
+

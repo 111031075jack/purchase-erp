@@ -1,0 +1,231 @@
+.root-layout {
+    -fx-font-family: "Microsoft JhengHei";
+    -fx-background-color: #f5f7fb;
+}
+
+.page-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.section-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.sidebar {
+    -fx-background-color: #172033;
+    -fx-border-color: transparent #26344d transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+}
+
+.sidebar .button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-text-fill: #e5edf9;
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+    -fx-alignment: center-left;
+    -fx-padding: 0 14px;
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+    -fx-cursor: hand;
+}
+
+.sidebar .button:hover {
+    -fx-background-color: #26344d;
+    -fx-text-fill: white;
+}
+
+.sidebar .button:disabled {
+    -fx-opacity: 0.4;
+}
+
+.sidebar .danger-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #fca5a5;
+}
+
+.sidebar .danger-button:hover {
+    -fx-background-color: #7f1d1d;
+    -fx-text-fill: white;
+}
+
+.sidebar .nav-group {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e5edf9;
+}
+
+.sidebar .nav-group > .title {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-padding: 0 12px;
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+    -fx-cursor: hand;
+}
+
+.sidebar .nav-group > .title:hover,
+.sidebar .nav-group:expanded > .title {
+    -fx-background-color: #26344d;
+}
+
+.sidebar .nav-group > .title > .text {
+    -fx-fill: #e5edf9;
+    -fx-font-size: 14px;
+}
+
+.sidebar .nav-group > .title > .arrow-button .arrow {
+    -fx-background-color: #93a4bf;
+}
+
+.sidebar .nav-group > .content {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 5px 0 3px 0;
+}
+
+.sidebar .nav-submenu {
+    -fx-padding: 0 0 0 12px;
+    -fx-border-color: transparent transparent transparent #33445f;
+    -fx-border-width: 0 0 0 2px;
+}
+
+.sidebar .nav-submenu .button {
+    -fx-text-fill: #b9c6d9;
+    -fx-font-size: 13px;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-padding: 0 12px;
+}
+
+.sidebar .nav-submenu .button:hover {
+    -fx-background-color: #22304a;
+    -fx-text-fill: white;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 5px;
+}
+
+.table-view .column-header {
+    -fx-background-color: #e5e7eb;
+    -fx-font-weight: bold;
+}
+
+.status-label {
+    -fx-text-fill: #4b5563;
+    -fx-font-size: 13px;
+}
+
+.primary-button {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 16px;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+.text-field {
+    -fx-padding: 8px 10px;
+}
+
+.login-background {
+    -fx-background-color: linear-gradient(
+            to bottom right,
+            #111827,
+            #1e3a8a
+    );
+}
+
+.login-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(0, 0, 0, 0.3),
+            25,
+            0.2,
+            0,
+            8
+    );
+}
+
+.login-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #111827;
+}
+
+.login-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #6b7280;
+}
+
+.login-button {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px;
+    -fx-cursor: hand;
+}
+
+.login-button:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+.error-label {
+    -fx-text-fill: #b91c1c;
+    -fx-font-size: 13px;
+}
+
+.login-card .text-field,
+.login-card .password-field {
+    -fx-padding: 10px;
+    -fx-font-size: 14px;
+}
+
+.secondary-button {
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #374151;
+    -fx-font-size: 14px;
+    -fx-padding: 9px;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #d1d5db;
+}
+
+.transparent-scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.transparent-scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.form-card {
+    -fx-background-color: white;
+    -fx-background-radius: 10px;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 10px;
+}
+
+.role-container {
+    -fx-background-color: #f9fafb;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 5px;
+    -fx-padding: 12px;
+}
+

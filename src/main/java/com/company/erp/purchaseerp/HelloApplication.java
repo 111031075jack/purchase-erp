@@ -1,4 +1,4 @@
-package com.company.erp.purchaseerp.controller;
+package com.company.erp.purchaseerp;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -11,27 +11,26 @@ public class HelloApplication extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(
+        FXMLLoader loader = new FXMLLoader(
                 HelloApplication.class.getResource(
-                        "login-view.fxml"
+                        "/com/company/erp/purchaseerp/login-view.fxml"
                 )
         );
 
-        Scene scene = new Scene(
-                fxmlLoader.load(),
-                520,
-                520
-        );
+        Scene scene = new Scene(loader.load());
 
         scene.getStylesheets().add(
-                HelloApplication.class
-                        .getResource("styles.css")
-                        .toExternalForm()
+                HelloApplication.class.getResource(
+                        "/com/company/erp/purchaseerp/styles.css"
+                ).toExternalForm()
         );
 
         stage.setTitle("請採管理系統－登入");
         stage.setScene(scene);
-        stage.setResizable(false);
+
+        WindowManager.configureMainWindow(stage, scene);
+        WindowManager.showLoginWindow(stage);
+
         stage.show();
     }
 }

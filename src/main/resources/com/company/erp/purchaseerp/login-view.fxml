@@ -1,14 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.company.erp.purchaseerp.controller.LoginController"
+           styleClass="login-background">
 
-</AnchorPane>
+    <VBox maxWidth="400"
+          spacing="18"
+          alignment="CENTER_LEFT"
+          styleClass="login-card">
+
+        <padding>
+            <Insets top="35"
+                    right="40"
+                    bottom="35"
+                    left="40"/>
+        </padding>
+
+        <Label text="請採管理系統"
+               styleClass="login-title"/>
+
+        <Label text="請使用系統帳號登入"
+               styleClass="login-subtitle"/>
+
+        <VBox spacing="7">
+            <Label text="帳號"/>
+
+            <TextField fx:id="usernameField"
+                       promptText="請輸入帳號"
+                       maxWidth="Infinity"/>
+        </VBox>
+
+        <VBox spacing="7">
+            <Label text="密碼"/>
+
+            <PasswordField fx:id="passwordField"
+                           promptText="請輸入密碼"
+                           maxWidth="Infinity"/>
+        </VBox>
+
+        <Label fx:id="messageLabel"
+               text=""
+               wrapText="true"
+               styleClass="error-label"/>
+
+        <Button text="登入"
+                maxWidth="Infinity"
+                defaultButton="true"
+                styleClass="login-button"
+                onAction="#onLoginButtonClick"/>
+
+    </VBox>
+</StackPane>

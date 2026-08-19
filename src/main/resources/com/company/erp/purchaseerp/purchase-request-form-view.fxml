@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.company.erp.purchaseerp.controller.PurchaseRequestFormController"
+            styleClass="root-layout">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15">
+            <padding>
+                <Insets top="20" right="25" bottom="15" left="25"/>
+            </padding>
+
+            <Button text="← 返回主畫面"
+                    styleClass="secondary-button"
+                    onAction="#onBackButtonClick"/>
+
+            <Label text="新增請購單"
+                   styleClass="page-title"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    styleClass="transparent-scroll-pane">
+            <VBox spacing="20">
+                <padding>
+                    <Insets top="10" right="25" bottom="35" left="25"/>
+                </padding>
+
+                <VBox spacing="15"
+                      styleClass="form-card">
+                    <padding>
+                        <Insets top="22" right="25" bottom="22" left="25"/>
+                    </padding>
+
+                    <Label text="請購基本資料"
+                           styleClass="section-title"/>
+
+                    <GridPane hgap="15" vgap="12">
+                        <Label text="申請人" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label fx:id="requesterLabel"
+                               GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="申請部門" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <Label fx:id="departmentLabel"
+                               GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                        <Label text="請購日期" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <Label fx:id="requestDateLabel"
+                               GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="需求日期" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <DatePicker fx:id="neededByDatePicker"
+                                    promptText="可不填"
+                                    GridPane.columnIndex="3"
+                                    GridPane.rowIndex="1"/>
+
+                        <Label text="幣別" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <ComboBox fx:id="currencyComboBox"
+                                  prefWidth="140"
+                                  GridPane.columnIndex="1"
+                                  GridPane.rowIndex="2"/>
+                    </GridPane>
+
+                    <VBox spacing="7">
+                        <Label text="請購用途"/>
+                        <TextArea fx:id="purposeArea"
+                                  promptText="請說明為何需要採購"
+                                  prefRowCount="3"
+                                  wrapText="true"/>
+                    </VBox>
+
+                    <VBox spacing="7">
+                        <Label text="整張請購單備註"/>
+                        <TextArea fx:id="requestRemarkArea"
+                                  promptText="選填"
+                                  prefRowCount="2"
+                                  wrapText="true"/>
+                    </VBox>
+                </VBox>
+
+                <VBox spacing="15"
+                      styleClass="form-card">
+                    <padding>
+                        <Insets top="22" right="25" bottom="22" left="25"/>
+                    </padding>
+
+                    <Label text="搜尋品項主檔"
+                           styleClass="section-title"/>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <TextField fx:id="catalogSearchField"
+                                   promptText="輸入品項代碼、品名、分類、規格或供應商"
+                                   prefWidth="480"
+                                   onAction="#onSearchCatalogItemButtonClick"/>
+
+                        <Button text="搜尋"
+                                styleClass="secondary-button"
+                                onAction="#onSearchCatalogItemButtonClick"/>
+
+                        <Button text="選擇品項"
+                                styleClass="primary-button"
+                                onAction="#onSelectCatalogItemButtonClick"/>
+
+                        <Label fx:id="catalogResultLabel"
+                               text="找到 0 筆啟用品項"/>
+                    </HBox>
+
+                    <TableView fx:id="catalogItemTable"
+                               prefHeight="230"
+                               minHeight="200">
+                        <columns>
+                            <TableColumn fx:id="catalogCodeColumn"
+                                         text="品項代碼"
+                                         prefWidth="130"/>
+
+                            <TableColumn fx:id="catalogNameColumn"
+                                         text="品名"
+                                         prefWidth="180"/>
+
+                            <TableColumn fx:id="catalogCategoryColumn"
+                                         text="分類"
+                                         prefWidth="120"/>
+
+                            <TableColumn fx:id="catalogSpecificationColumn"
+                                         text="規格"
+                                         prefWidth="230"/>
+
+                            <TableColumn fx:id="catalogUnitColumn"
+                                         text="單位"
+                                         prefWidth="80"/>
+
+                            <TableColumn fx:id="catalogPriceColumn"
+                                         text="參考單價"
+                                         prefWidth="140"/>
+
+                            <TableColumn fx:id="catalogSupplierColumn"
+                                         text="預設供應商"
+                                         prefWidth="200"/>
+                        </columns>
+                    </TableView>
+
+                    <Label text="選取品項資料"
+                           styleClass="section-title"/>
+
+                    <GridPane hgap="12" vgap="10">
+                        <Label text="品項代碼" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <TextField fx:id="selectedItemCodeField"
+                                   prefWidth="220"
+                                   GridPane.columnIndex="1"
+                                   GridPane.rowIndex="0"/>
+
+                        <Label text="品名" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <TextField fx:id="itemNameField"
+                                   prefWidth="280"
+                                   GridPane.columnIndex="3"
+                                   GridPane.rowIndex="0"/>
+
+                        <Label text="規格" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="specificationField"
+                                   GridPane.columnIndex="1"
+                                   GridPane.rowIndex="1"
+                                   GridPane.columnSpan="3"/>
+
+                        <Label text="單位" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <TextField fx:id="unitField"
+                                   GridPane.columnIndex="1"
+                                   GridPane.rowIndex="2"/>
+
+                        <Label text="參考單價" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                        <TextField fx:id="unitPriceField"
+                                   GridPane.columnIndex="3"
+                                   GridPane.rowIndex="2"/>
+
+                        <Label text="預設供應商" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                        <TextField fx:id="supplierField"
+                                   GridPane.columnIndex="1"
+                                   GridPane.rowIndex="3"
+                                   GridPane.columnSpan="3"/>
+
+                        <Label text="數量" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                        <TextField fx:id="quantityField"
+                                   promptText="例如 2"
+                                   GridPane.columnIndex="1"
+                                   GridPane.rowIndex="4"/>
+
+                        <Label text="明細備註" GridPane.columnIndex="2" GridPane.rowIndex="4"/>
+                        <TextField fx:id="itemRemarkField"
+                                   promptText="選填"
+                                   GridPane.columnIndex="3"
+                                   GridPane.rowIndex="4"/>
+
+                        <Button text="加入品項"
+                                styleClass="primary-button"
+                                onAction="#onAddItemButtonClick"
+                                GridPane.columnIndex="3"
+                                GridPane.rowIndex="5"/>
+                    </GridPane>
+                </VBox>
+
+                <VBox spacing="12"
+                      styleClass="form-card">
+                    <padding>
+                        <Insets top="22" right="25" bottom="22" left="25"/>
+                    </padding>
+
+                    <HBox alignment="CENTER_LEFT" spacing="15">
+                        <Label text="請購明細"
+                               styleClass="section-title"/>
+
+                        <Button text="移除選取品項"
+                                styleClass="secondary-button"
+                                onAction="#onRemoveItemButtonClick"/>
+                    </HBox>
+
+                    <TableView fx:id="itemTable"
+                               prefHeight="300"
+                               minHeight="240">
+                        <columns>
+                            <TableColumn fx:id="lineColumn"
+                                         text="項次"
+                                         prefWidth="60"/>
+
+                            <TableColumn fx:id="itemCodeColumn"
+                                         text="品項代碼"
+                                         prefWidth="130"/>
+
+                            <TableColumn fx:id="itemNameColumn"
+                                         text="品名"
+                                         prefWidth="180"/>
+
+                            <TableColumn fx:id="specificationColumn"
+                                         text="規格"
+                                         prefWidth="220"/>
+
+                            <TableColumn fx:id="quantityColumn"
+                                         text="數量"
+                                         prefWidth="90"/>
+
+                            <TableColumn fx:id="unitColumn"
+                                         text="單位"
+                                         prefWidth="80"/>
+
+                            <TableColumn fx:id="unitPriceColumn"
+                                         text="預估單價"
+                                         prefWidth="120"/>
+
+                            <TableColumn fx:id="amountColumn"
+                                         text="預估金額"
+                                         prefWidth="130"/>
+
+                            <TableColumn fx:id="supplierColumn"
+                                         text="建議供應商"
+                                         prefWidth="180"/>
+                        </columns>
+                    </TableView>
+
+                    <Label fx:id="totalLabel"
+                           text="預估總額：TWD 0.00"
+                           styleClass="section-title"/>
+
+                    <Button text="儲存草稿"
+                            maxWidth="Infinity"
+                            styleClass="primary-button"
+                            onAction="#onSaveDraftButtonClick"/>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="10" right="25" bottom="15" left="25"/>
+            </padding>
+
+            <Label fx:id="messageLabel"
+                   text=""
+                   wrapText="true"
+                   styleClass="error-label"/>
+        </HBox>
+    </bottom>
+</BorderPane>
