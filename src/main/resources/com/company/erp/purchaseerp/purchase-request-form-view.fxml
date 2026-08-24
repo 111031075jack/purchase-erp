@@ -29,7 +29,7 @@
                     styleClass="secondary-button"
                     onAction="#onBackButtonClick"/>
 
-            <Label text="新增請購單"
+            <Label fx:id="pageTitleLabel" text="新增請購單"
                    styleClass="page-title"/>
         </HBox>
     </top>
@@ -274,7 +274,7 @@
                            text="預估總額：TWD 0.00"
                            styleClass="section-title"/>
 
-                    <Button text="儲存草稿"
+                    <Button fx:id="saveButton" text="儲存草稿"
                             maxWidth="Infinity"
                             styleClass="primary-button"
                             onAction="#onSaveDraftButtonClick"/>

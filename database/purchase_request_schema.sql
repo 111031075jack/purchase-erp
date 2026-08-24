@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS purchase_requests (
             'APPROVED',
             'REJECTED',
             'PURCHASING',
+            'RECEIVING',
             'COMPLETED',
             'CANCELLED'
         )),
@@ -172,6 +173,8 @@ CREATE TABLE IF NOT EXISTS purchase_request_history (
             'REJECT',
             'RESUBMIT',
             'START_PURCHASING',
+            'SEND_RECEIVING',
+            'RECEIVE',
             'COMPLETE',
             'CANCEL'
         )),
@@ -185,6 +188,7 @@ CREATE TABLE IF NOT EXISTS purchase_request_history (
                 'APPROVED',
                 'REJECTED',
                 'PURCHASING',
+                'RECEIVING',
                 'COMPLETED',
                 'CANCELLED'
             )
@@ -197,6 +201,7 @@ CREATE TABLE IF NOT EXISTS purchase_request_history (
             'APPROVED',
             'REJECTED',
             'PURCHASING',
+            'RECEIVING',
             'COMPLETED',
             'CANCELLED'
         ))

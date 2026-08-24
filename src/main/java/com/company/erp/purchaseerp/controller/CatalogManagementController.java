@@ -6,8 +6,14 @@ import com.company.erp.purchaseerp.model.CatalogImportRow;
 import com.company.erp.purchaseerp.model.CatalogImportStatus;
 import com.company.erp.purchaseerp.model.Supplier;
 import com.company.erp.purchaseerp.model.User;
+import com.company.erp.purchaseerp.model.ProductType;
+import com.company.erp.purchaseerp.model.ProductCategory;
+import com.company.erp.purchaseerp.model.MeasurementUnit;
 import com.company.erp.purchaseerp.repository.CatalogItemRepository;
 import com.company.erp.purchaseerp.repository.SupplierRepository;
+import com.company.erp.purchaseerp.repository.ProductTypeRepository;
+import com.company.erp.purchaseerp.repository.ProductCategoryRepository;
+import com.company.erp.purchaseerp.repository.MeasurementUnitRepository;
 import com.company.erp.purchaseerp.service.CatalogItemManagementException;
 import com.company.erp.purchaseerp.service.CatalogItemService;
 import com.company.erp.purchaseerp.service.CatalogImportException;
@@ -33,6 +39,8 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class CatalogManagementController {
+    private static final ProductCategory NO_MIDDLE_CATEGORY =
+            new ProductCategory(0,"","— 未細分",2,null,null,null,true);
 
     @FXML private TextField searchField;
     @FXML private ComboBox<String> statusComboBox;
@@ -58,9 +66,13 @@ public class CatalogManagementController {
 
     @FXML private TextField itemCodeField;
     @FXML private TextField itemNameField;
-    @FXML private TextField categoryField;
+    @FXML private ComboBox<ProductType> productTypeComboBox;
+    @FXML private ComboBox<ProductCategory> categoryOneComboBox;
+    @FXML private ComboBox<ProductCategory> categoryTwoComboBox;
+    @FXML private ComboBox<ProductCategory> categoryThreeComboBox;
     @FXML private TextArea specificationArea;
-    @FXML private TextField unitField;
+    @FXML private ComboBox<MeasurementUnit> purchaseUnitComboBox;
+    @FXML private ComboBox<MeasurementUnit> conversionUnitComboBox;
     @FXML private TextField priceField;
     @FXML private ComboBox<String> currencyComboBox;
     @FXML private ComboBox<Supplier> supplierComboBox;
@@ -90,12 +102,16 @@ public class CatalogManagementController {
             new CatalogItemService();
     private final CatalogImportService catalogImportService =
             new CatalogImportService();
+    private final ProductTypeRepository productTypeRepository = new ProductTypeRepository();
+    private final ProductCategoryRepository categoryRepository = new ProductCategoryRepository();
+    private final MeasurementUnitRepository unitRepository = new MeasurementUnitRepository();
 
     private User currentUser;
     private boolean canManage;
     private List<Supplier> activeSuppliers = List.of();
     private File selectedImportFile;
     private CatalogImportPreview currentImportPreview;
+    private List<ProductCategory> categoryOptions = List.of();
 
     @FXML
     private void initialize() {
@@ -111,7 +127,52 @@ public class CatalogManagementController {
         configureImportTable();
         configureOptions();
         loadSuppliers();
+        loadReferenceOptions();
         loadItems();
+    }
+
+    private void loadReferenceOptions() {
+        try {
+            productTypeComboBox.setConverter(displayConverter(ProductType::getDisplayName));
+            categoryOneComboBox.setConverter(displayConverter(ProductCategory::getDisplayName));
+            categoryTwoComboBox.setConverter(displayConverter(ProductCategory::getDisplayName));
+            categoryThreeComboBox.setConverter(displayConverter(ProductCategory::getDisplayName));
+            purchaseUnitComboBox.setConverter(displayConverter(MeasurementUnit::getDisplayName));
+            conversionUnitComboBox.setConverter(displayConverter(MeasurementUnit::getDisplayName));
+            productTypeComboBox.getItems().setAll(productTypeRepository.findAll().stream().filter(ProductType::isActive).toList());
+            categoryOptions=categoryRepository.findAll().stream().filter(ProductCategory::isActive).toList();
+            categoryOneComboBox.getItems().setAll(categoryOptions.stream().filter(v->v.getLevel()==1).toList());
+            List<MeasurementUnit> activeUnits=unitRepository.findAll().stream().filter(MeasurementUnit::isActive).toList();
+            purchaseUnitComboBox.getItems().setAll(activeUnits);conversionUnitComboBox.getItems().setAll(activeUnits);
+            categoryOneComboBox.valueProperty().addListener((o,a,b)->{
+                categoryTwoComboBox.setValue(null);categoryThreeComboBox.setValue(null);
+                loadAllowedCategories(categoryTwoComboBox,b,2);
+            });
+            categoryTwoComboBox.valueProperty().addListener((o,a,b)->{
+                categoryThreeComboBox.setValue(null);
+                loadAllowedThirdCategories(categoryThreeComboBox,categoryOneComboBox.getValue(),b);
+            });
+        } catch(SQLException e){showError("無法載入品項類型、分類或單位主檔");e.printStackTrace();}
+    }
+
+    private void loadAllowedCategories(ComboBox<ProductCategory> target,ProductCategory parent,int childLevel){
+        if(parent==null){target.getItems().clear();return;}
+        try{
+            List<ProductCategory> values=new java.util.ArrayList<>(categoryRepository.findAllowedChildren(parent.getId(),childLevel));
+            if(childLevel==2&&categoryRepository.hasNoMiddlePath(parent.getId()))values.add(0,NO_MIDDLE_CATEGORY);
+            target.getItems().setAll(values);
+        }
+        catch(SQLException e){target.getItems().clear();showError("無法載入分類組合，請先執行分類去重 SQL");e.printStackTrace();}
+    }
+
+    private void loadAllowedThirdCategories(ComboBox<ProductCategory> target,ProductCategory one,ProductCategory two){
+        if(one==null||two==null){target.getItems().clear();return;}
+        try{target.getItems().setAll(categoryRepository.findAllowedLevelThree(one.getId(),two.getId()==0?null:two.getId()));}
+        catch(SQLException e){target.getItems().clear();showError("無法載入小分類組合");e.printStackTrace();}
+    }
+
+    private <T> StringConverter<T> displayConverter(java.util.function.Function<T,String> display) {
+        return new StringConverter<>() { public String toString(T value){return value==null?"":display.apply(value);} public T fromString(String text){return null;} };
     }
 
     private void configureImportTable() {
@@ -417,13 +478,17 @@ public class CatalogManagementController {
     private void onCreateButtonClick() {
         clearMessage();
         try {
-            long id = catalogItemService.create(
+            long id = catalogItemService.createWithReferences(
                     currentUser,
                     itemCodeField.getText(),
                     itemNameField.getText(),
-                    categoryField.getText(),
+                    productTypeComboBox.getValue(),
+                    categoryOneComboBox.getValue(),
+                    categoryTwoComboBox.getValue(),
+                    categoryThreeComboBox.getValue(),
                     specificationArea.getText(),
-                    unitField.getText(),
+                    purchaseUnitComboBox.getValue(),
+                    conversionUnitComboBox.getValue(),
                     priceField.getText(),
                     currencyComboBox.getValue(),
                     supplierComboBox.getValue(),
@@ -448,10 +513,27 @@ public class CatalogManagementController {
 
     private void showEditDialog(CatalogItem item) {
         TextField name = new TextField(item.getItemName());
-        TextField category = new TextField(empty(item.getCategory()));
+        ComboBox<ProductType> productType = new ComboBox<>(); productType.setConverter(displayConverter(ProductType::getDisplayName));
+        productType.getItems().setAll(productTypeComboBox.getItems());
+        productType.getItems().stream().filter(v->item.getProductTypeId()!=null&&v.getId()==item.getProductTypeId()).findFirst().ifPresent(productType::setValue);
+        ComboBox<ProductCategory> one=new ComboBox<>(),two=new ComboBox<>(),three=new ComboBox<>();
+        one.setConverter(displayConverter(ProductCategory::getDisplayName));two.setConverter(displayConverter(ProductCategory::getDisplayName));three.setConverter(displayConverter(ProductCategory::getDisplayName));
+        one.getItems().setAll(categoryOptions.stream().filter(v->v.getLevel()==1).toList());
+        one.getItems().stream().filter(v->item.getCategoryLevelOneId()!=null&&v.getId()==item.getCategoryLevelOneId()).findFirst().ifPresent(one::setValue);
+        if(one.getValue()!=null)loadAllowedCategories(two,one.getValue(),2);
+        two.getItems().stream().filter(v->item.getCategoryLevelTwoId()!=null&&v.getId()==item.getCategoryLevelTwoId()).findFirst().ifPresent(two::setValue);
+        if(item.getCategoryLevelTwoId()==null){two.getItems().add(0,NO_MIDDLE_CATEGORY);two.setValue(NO_MIDDLE_CATEGORY);}
+        if(two.getValue()!=null)loadAllowedThirdCategories(three,one.getValue(),two.getValue());
+        three.getItems().stream().filter(v->item.getCategoryLevelThreeId()!=null&&v.getId()==item.getCategoryLevelThreeId()).findFirst().ifPresent(three::setValue);
+        one.valueProperty().addListener((o,a,b)->{two.setValue(null);three.setValue(null);loadAllowedCategories(two,b,2);});
+        two.valueProperty().addListener((o,a,b)->{three.setValue(null);loadAllowedThirdCategories(three,one.getValue(),b);});
         TextArea specification = new TextArea(empty(item.getSpecification()));
         specification.setPrefRowCount(2);
-        TextField unit = new TextField(item.getUnit());
+        ComboBox<MeasurementUnit> purchaseUnit=new ComboBox<>(),conversionUnit=new ComboBox<>();
+        purchaseUnit.setConverter(displayConverter(MeasurementUnit::getDisplayName));conversionUnit.setConverter(displayConverter(MeasurementUnit::getDisplayName));
+        purchaseUnit.getItems().setAll(purchaseUnitComboBox.getItems());conversionUnit.getItems().setAll(conversionUnitComboBox.getItems());
+        purchaseUnit.getItems().stream().filter(v->item.getPurchaseUnitId()!=null&&v.getId()==item.getPurchaseUnitId()).findFirst().ifPresent(purchaseUnit::setValue);
+        conversionUnit.getItems().stream().filter(v->item.getConversionUnitId()!=null&&v.getId()==item.getConversionUnitId()).findFirst().ifPresent(conversionUnit::setValue);
         TextField price = new TextField(item.getReferenceUnitPrice().toPlainString());
         ComboBox<String> currency = new ComboBox<>();
         currency.getItems().setAll("TWD", "USD", "JPY", "EUR", "CNY");
@@ -473,13 +555,15 @@ public class CatalogManagementController {
         form.add(new Label("品項代碼"), 0, 0);
         form.add(new Label(item.getItemCode()), 1, 0);
         form.add(new Label("品名"), 0, 1); form.add(name, 1, 1);
-        form.add(new Label("分類"), 0, 2); form.add(category, 1, 2);
-        form.add(new Label("規格"), 0, 3); form.add(specification, 1, 3);
-        form.add(new Label("單位"), 0, 4); form.add(unit, 1, 4);
-        form.add(new Label("參考價格"), 0, 5); form.add(price, 1, 5);
-        form.add(new Label("幣別"), 0, 6); form.add(currency, 1, 6);
-        form.add(new Label("供應商"), 0, 7); form.add(supplier, 1, 7);
-        form.add(new Label("備註"), 0, 8); form.add(remark, 1, 8);
+        form.add(new Label("品項類型"),0,2);form.add(productType,1,2);
+        form.add(new Label("大分類"),0,3);form.add(one,1,3);form.add(new Label("中分類"),0,4);form.add(two,1,4);form.add(new Label("小分類"),0,5);form.add(three,1,5);
+        form.add(new Label("規格"), 0, 6); form.add(specification, 1, 6);
+        form.add(new Label("採購單位"), 0, 7); form.add(purchaseUnit, 1, 7);
+        form.add(new Label("轉換單位"),0,8);form.add(conversionUnit,1,8);
+        form.add(new Label("參考價格"), 0, 9); form.add(price, 1, 9);
+        form.add(new Label("幣別"), 0, 10); form.add(currency, 1, 10);
+        form.add(new Label("供應商"), 0, 11); form.add(supplier, 1, 11);
+        form.add(new Label("備註"), 0, 12); form.add(remark, 1, 12);
 
         ButtonType save = new ButtonType("儲存修改", ButtonBar.ButtonData.OK_DONE);
         Dialog<ButtonType> dialog = new Dialog<>();
@@ -492,10 +576,9 @@ public class CatalogManagementController {
         if (dialog.showAndWait().filter(save::equals).isEmpty()) return;
 
         try {
-            catalogItemService.update(
-                    currentUser, item, name.getText(), category.getText(),
-                    specification.getText(), unit.getText(), price.getText(),
-                    currency.getValue(), supplier.getValue(), remark.getText());
+            catalogItemService.updateWithReferences(currentUser,item,name.getText(),productType.getValue(),
+                    one.getValue(),two.getValue(),three.getValue(),specification.getText(),purchaseUnit.getValue(),
+                    conversionUnit.getValue(),price.getText(),currency.getValue(),supplier.getValue(),remark.getText());
             loadItems();
             showSuccess("品項修改成功：" + item.getItemCode());
         } catch (CatalogItemManagementException exception) {
@@ -532,7 +615,7 @@ public class CatalogManagementController {
         try {
             FXMLLoader loader = new FXMLLoader(
                     CatalogManagementController.class.getResource(
-                            "/com/company/erp/purchaseerp/hello-view.fxml"));
+                            "/com/company/erp/purchaseerp/dashboard-view.fxml"));
             Parent root = loader.load();
             Scene scene = itemTable.getScene();
             scene.setRoot(root);
@@ -544,8 +627,9 @@ public class CatalogManagementController {
     }
 
     private void clearForm() {
-        itemCodeField.clear(); itemNameField.clear(); categoryField.clear();
-        specificationArea.clear(); unitField.clear(); priceField.clear();
+        itemCodeField.clear(); itemNameField.clear(); productTypeComboBox.setValue(null);
+        categoryOneComboBox.setValue(null);categoryTwoComboBox.setValue(null);categoryThreeComboBox.setValue(null);
+        specificationArea.clear(); purchaseUnitComboBox.setValue(null);conversionUnitComboBox.setValue(null);priceField.clear();
         currencyComboBox.setValue("TWD"); supplierComboBox.setValue(null);
         remarkArea.clear(); itemCodeField.requestFocus();
     }

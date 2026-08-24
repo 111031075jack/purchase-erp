@@ -203,7 +203,7 @@ public class SupplierManagementController {
     private void onBackButtonClick() {
         try {
             Parent root = new FXMLLoader(getClass().getResource(
-                    "/com/company/erp/purchaseerp/hello-view.fxml")).load();
+                    "/com/company/erp/purchaseerp/dashboard-view.fxml")).load();
             Scene scene = supplierTable.getScene(); scene.setRoot(root);
             ((Stage) scene.getWindow()).setTitle("請採管理系統");
         } catch (IOException exception) {

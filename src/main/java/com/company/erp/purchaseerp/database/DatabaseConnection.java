@@ -1,29 +1,57 @@
 package com.company.erp.purchaseerp.database;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.*;
+import java.util.Properties;
 
 public class DatabaseConnection {
 
-    private static final String URL =
-            System.getenv("ERP_DB_URL");
-
-    private static final String USER =
-            System.getenv("ERP_DB_USER");
-
-    private static final String PASSWORD =
-            System.getenv("ERP_DB_PASSWORD");
+    private static final Path CONFIG_PATH = Path.of(
+            System.getenv().getOrDefault("APPDATA", System.getProperty("user.home")),
+            "PurchaseERP",
+            "database.properties"
+    );
+    private static final Properties CONFIG = loadConfiguration();
+    private static final String URL = configurationValue("ERP_DB_URL", "url");
+    private static final String USER = configurationValue("ERP_DB_USER", "user");
+    private static final String PASSWORD = configurationValue("ERP_DB_PASSWORD", "password");
 
     private DatabaseConnection(){
 
     }
 
-    public static Connection getConnection() throws SQLException {
-        if(URL == null || USER == null || PASSWORD == null){
-            throw new IllegalStateException(
-                    "尚未設定 ERP_DB_URL、ERP_DB_USER 或 ERP_DB_PASSWORD"
-            );
+    private static void requireConfiguration() {
+        if (isBlank(URL) || isBlank(USER) || isBlank(PASSWORD)) {
+            throw new IllegalStateException("尚未設定資料庫連線，請檢查 " + CONFIG_PATH);
         }
+    }
 
+    private static Properties loadConfiguration() {
+        Properties properties = new Properties();
+        if (!Files.isRegularFile(CONFIG_PATH)) return properties;
+
+        try (InputStream input = Files.newInputStream(CONFIG_PATH)) {
+            properties.load(input);
+            return properties;
+        } catch (IOException e) {
+            throw new IllegalStateException("無法讀取資料庫設定檔：" + CONFIG_PATH, e);
+        }
+    }
+
+    private static String configurationValue(String environmentName, String propertyName) {
+        String environmentValue = System.getenv(environmentName);
+        return isBlank(environmentValue) ? CONFIG.getProperty(propertyName) : environmentValue;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    public static Connection getConnection() throws SQLException {
+        requireConfiguration();
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 

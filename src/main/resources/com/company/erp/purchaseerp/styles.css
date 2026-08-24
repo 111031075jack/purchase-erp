@@ -106,6 +106,19 @@
     -fx-text-fill: white;
 }
 
+.sidebar-brand { -fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold; -fx-padding: 0 8px 2px 8px; }
+.sidebar-caption { -fx-text-fill: #93a4bf; -fx-font-size: 12px; -fx-padding: 0 8px 10px 8px; }
+.dashboard-content { -fx-background-color: #f5f7fb; }
+.dashboard-title { -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #172033; }
+.dashboard-subtitle, .card-description { -fx-text-fill: #64748b; -fx-font-size: 14px; }
+.dashboard-card, .notice-card {
+    -fx-background-color: white; -fx-background-radius: 12px;
+    -fx-border-color: #e2e8f0; -fx-border-radius: 12px; -fx-padding: 22px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 14, 0.1, 0, 3);
+}
+.dashboard-card { -fx-min-height: 165px; }
+.card-title { -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #1e293b; }
+
 .table-view {
     -fx-background-color: white;
     -fx-border-color: #d1d5db;
@@ -227,5 +240,58 @@
     -fx-border-color: #d1d5db;
     -fx-border-radius: 5px;
     -fx-padding: 12px;
+}
+
+.system-selector-root, .system-selector-content {
+    -fx-background-color: #f4f7fb;
+}
+
+.system-selector-header {
+    -fx-background-color: #14213d;
+}
+
+.system-selector-brand {
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.system-selector-caption {
+    -fx-text-fill: #9fb0ca;
+    -fx-font-size: 11px;
+}
+
+.system-card {
+    -fx-min-height: 235px;
+    -fx-padding: 25px;
+    -fx-background-color: white;
+    -fx-background-radius: 14px;
+    -fx-border-color: #dce3ee;
+    -fx-border-radius: 14px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 18, 0.12, 0, 5);
+}
+
+.system-card-active {
+    -fx-border-color: #80a8f8;
+    -fx-border-width: 2px;
+}
+
+.system-card-disabled {
+    -fx-opacity: 0.68;
+}
+
+.system-card-tag {
+    -fx-background-color: #dbeafe;
+    -fx-background-radius: 20px;
+    -fx-padding: 5px 11px;
+    -fx-text-fill: #1d4ed8;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.system-card-title {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #172033;
 }
 

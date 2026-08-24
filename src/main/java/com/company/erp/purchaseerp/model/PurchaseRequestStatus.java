@@ -6,6 +6,7 @@ public enum PurchaseRequestStatus {
     APPROVED("已核准"),
     REJECTED("已退回"),
     PURCHASING("採購處理中"),
+    RECEIVING("驗收入庫中"),
     COMPLETED("已完成"),
     CANCELLED("已取消");
 

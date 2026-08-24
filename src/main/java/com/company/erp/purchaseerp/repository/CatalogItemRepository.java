@@ -17,7 +17,6 @@ import java.util.Set;
 
 public class CatalogItemRepository {
 
-    private static final int SEARCH_RESULT_LIMIT = 100;
     private static final int LOOKUP_BATCH_SIZE = 500;
 
     public Set<String> findExistingItemCodes(Set<String> itemCodes)
@@ -60,9 +59,11 @@ public class CatalogItemRepository {
                 INSERT IGNORE INTO catalog_items (
                     item_code, item_name, category, specification,
                     unit, reference_unit_price, currency_code,
-                    default_supplier_id, remark
+                    default_supplier_id, remark, product_type_id,
+                    category_level_one_id,category_level_two_id,category_level_three_id,
+                    purchase_unit_id,conversion_unit_id
                 )
-                VALUES (?, ?, ?, ?, ?, ?, 'TWD', NULL, ?)
+                VALUES (?, ?, ?, ?, ?, ?, 'TWD', NULL, ?, ?, ?, ?, ?, ?, ?)
                 """;
 
         try (Connection connection = DatabaseConnection.getConnection()) {
@@ -76,6 +77,12 @@ public class CatalogItemRepository {
                     statement.setString(5, row.getUnit());
                     statement.setBigDecimal(6, row.getReferenceUnitPrice());
                     setNullableString(statement, 7, row.getRemark());
+                    setNullableLong(statement,8,row.getProductTypeId());
+                    setNullableLong(statement,9,row.getCategoryOneId());
+                    setNullableLong(statement,10,row.getCategoryTwoId());
+                    setNullableLong(statement,11,row.getCategoryThreeId());
+                    setNullableLong(statement,12,row.getPurchaseUnitId());
+                    setNullableLong(statement,13,row.getConversionUnitId());
                     statement.addBatch();
                 }
 
@@ -116,6 +123,11 @@ public class CatalogItemRepository {
                     item.reference_unit_price,
                     item.currency_code,
                     item.product_type_id,
+                    item.category_level_one_id,
+                    item.category_level_two_id,
+                    item.category_level_three_id,
+                    item.purchase_unit_id,
+                    item.conversion_unit_id,
                     product_type.type_code AS product_type_code,
                     product_type.type_name AS product_type_name,
                     CONCAT_WS(' / ',
@@ -128,7 +140,7 @@ public class CatalogItemRepository {
                          THEN CONCAT(category_one.category_code, ' - ⚠ 無對照')
                          ELSE CONCAT(category_one.category_code, ' - ', category_one.category_name)
                     END AS category_one_display,
-                    CASE WHEN category_two.id IS NULL THEN NULL
+                    CASE WHEN category_two.id IS NULL THEN '— 未細分'
                          WHEN category_two.category_name LIKE '待補名稱%'
                          THEN CONCAT(category_two.category_code, ' - ⚠ 無對照')
                          ELSE CONCAT(category_two.category_code, ' - ', category_two.category_name)
@@ -167,7 +179,6 @@ public class CatalogItemRepository {
                       OR LOWER(COALESCE(supplier.supplier_name, '')) LIKE ?
                   )
                 ORDER BY item.item_code
-                LIMIT ?
                 """;
 
         String normalizedKeyword = keyword == null
@@ -188,8 +199,6 @@ public class CatalogItemRepository {
                  parameterIndex++) {
                 statement.setString(parameterIndex, likeKeyword);
             }
-
-            statement.setInt(8, SEARCH_RESULT_LIMIT);
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
@@ -250,6 +259,63 @@ public class CatalogItemRepository {
                 }
                 return keys.getLong(1);
             }
+        }
+    }
+
+    public long insertWithReferences(
+            String itemCode, String itemName, String productTypeName,
+            String specification, String purchaseUnitCode,
+            java.math.BigDecimal referenceUnitPrice, String currencyCode,
+            Long defaultSupplierId, String remark, Long productTypeId,
+            Long categoryOneId, Long categoryTwoId, Long categoryThreeId,
+            Long purchaseUnitId, Long conversionUnitId
+    ) throws SQLException {
+        String sql = """
+                INSERT INTO catalog_items (
+                    item_code,item_name,category,specification,unit,
+                    reference_unit_price,currency_code,default_supplier_id,remark,
+                    product_type_id,category_level_one_id,category_level_two_id,
+                    category_level_three_id,purchase_unit_id,conversion_unit_id
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """;
+        try(Connection connection=DatabaseConnection.getConnection();
+            PreparedStatement statement=connection.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)){
+            statement.setString(1,itemCode);statement.setString(2,itemName);
+            setNullableString(statement,3,productTypeName);setNullableString(statement,4,specification);
+            statement.setString(5,purchaseUnitCode);statement.setBigDecimal(6,referenceUnitPrice);
+            statement.setString(7,currencyCode);setNullableLong(statement,8,defaultSupplierId);
+            setNullableString(statement,9,remark);setNullableLong(statement,10,productTypeId);
+            setNullableLong(statement,11,categoryOneId);setNullableLong(statement,12,categoryTwoId);
+            setNullableLong(statement,13,categoryThreeId);setNullableLong(statement,14,purchaseUnitId);
+            setNullableLong(statement,15,conversionUnitId);statement.executeUpdate();
+            try(ResultSet keys=statement.getGeneratedKeys()){if(!keys.next())throw new SQLException("無法取得新品項 ID");return keys.getLong(1);}
+        }
+    }
+
+    public void updateWithReferences(
+            long itemId, String itemName, String productTypeName,
+            String specification, String purchaseUnitCode,
+            java.math.BigDecimal referenceUnitPrice, String currencyCode,
+            Long defaultSupplierId, String remark, Long productTypeId,
+            Long categoryOneId, Long categoryTwoId, Long categoryThreeId,
+            Long purchaseUnitId, Long conversionUnitId
+    ) throws SQLException {
+        String sql="""
+                UPDATE catalog_items SET item_name=?,category=?,specification=?,unit=?,
+                    reference_unit_price=?,currency_code=?,default_supplier_id=?,remark=?,
+                    product_type_id=?,category_level_one_id=?,category_level_two_id=?,
+                    category_level_three_id=?,purchase_unit_id=?,conversion_unit_id=?
+                WHERE id=?
+                """;
+        try(Connection connection=DatabaseConnection.getConnection();PreparedStatement statement=connection.prepareStatement(sql)){
+            statement.setString(1,itemName);setNullableString(statement,2,productTypeName);
+            setNullableString(statement,3,specification);statement.setString(4,purchaseUnitCode);
+            statement.setBigDecimal(5,referenceUnitPrice);statement.setString(6,currencyCode);
+            setNullableLong(statement,7,defaultSupplierId);setNullableString(statement,8,remark);
+            setNullableLong(statement,9,productTypeId);setNullableLong(statement,10,categoryOneId);
+            setNullableLong(statement,11,categoryTwoId);setNullableLong(statement,12,categoryThreeId);
+            setNullableLong(statement,13,purchaseUnitId);setNullableLong(statement,14,conversionUnitId);
+            statement.setLong(15,itemId);if(statement.executeUpdate()!=1)throw new SQLException("找不到要修改的品項");
         }
     }
 
@@ -328,6 +394,11 @@ public class CatalogItemRepository {
                     item.reference_unit_price,
                     item.currency_code,
                     item.product_type_id,
+                    item.category_level_one_id,
+                    item.category_level_two_id,
+                    item.category_level_three_id,
+                    item.purchase_unit_id,
+                    item.conversion_unit_id,
                     product_type.type_code AS product_type_code,
                     product_type.type_name AS product_type_name,
                     CONCAT_WS(' / ',
@@ -340,7 +411,7 @@ public class CatalogItemRepository {
                          THEN CONCAT(category_one.category_code, ' - ⚠ 無對照')
                          ELSE CONCAT(category_one.category_code, ' - ', category_one.category_name)
                     END AS category_one_display,
-                    CASE WHEN category_two.id IS NULL THEN NULL
+                    CASE WHEN category_two.id IS NULL THEN '— 未細分'
                          WHEN category_two.category_name LIKE '待補名稱%'
                          THEN CONCAT(category_two.category_code, ' - ⚠ 無對照')
                          ELSE CONCAT(category_two.category_code, ' - ', category_two.category_name)
@@ -410,6 +481,11 @@ public class CatalogItemRepository {
                 resultSet.getString("category_one_display"),
                 resultSet.getString("category_two_display"),
                 resultSet.getString("category_three_display"),
+                resultSet.getObject("category_level_one_id", Long.class),
+                resultSet.getObject("category_level_two_id", Long.class),
+                resultSet.getObject("category_level_three_id", Long.class),
+                resultSet.getObject("purchase_unit_id", Long.class),
+                resultSet.getObject("conversion_unit_id", Long.class),
                 resultSet.getString("purchase_unit_name"),
                 resultSet.getString("conversion_unit_display"),
                 supplierId,

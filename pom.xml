@@ -118,7 +118,7 @@
                         <!-- Default configuration for running with: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>com.company.erp.purchaseerp/com.company.erp.purchaseerp.HelloApplication
+                            <mainClass>com.company.erp.purchaseerp/com.company.erp.purchaseerp.Launcher
                             </mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>

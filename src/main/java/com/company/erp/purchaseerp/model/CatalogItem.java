@@ -23,6 +23,11 @@ public class CatalogItem {
     String categoryOneDisplay;
     String categoryTwoDisplay;
     String categoryThreeDisplay;
+    Long categoryLevelOneId;
+    Long categoryLevelTwoId;
+    Long categoryLevelThreeId;
+    Long purchaseUnitId;
+    Long conversionUnitId;
     String purchaseUnitName;
     String conversionUnitDisplay;
 

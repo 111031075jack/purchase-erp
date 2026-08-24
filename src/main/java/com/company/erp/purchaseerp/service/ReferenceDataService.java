@@ -18,13 +18,7 @@ public class ReferenceDataService {
             throws SQLException, ReferenceDataException {
         requireManager(user);
         if (level < 1 || level > 3) throw new ReferenceDataException("分類層級必須是 1～3");
-        if (level == 1 && parent != null) throw new ReferenceDataException("大分類不能選擇上層分類");
-        if (level > 1 && (parent == null || parent.getLevel() != level - 1)) {
-            throw new ReferenceDataException(level == 2
-                    ? "中分類必須選擇一個大分類" : "小分類必須選擇一個中分類");
-        }
-        return categoryRepository.insert(normalizeCode(code), requiredName(name), level,
-                parent == null ? null : parent.getId());
+        return categoryRepository.insert(normalizeCode(code), requiredName(name), level, null);
     }
 
     public void updateCategory(User user, ProductCategory category, String name)

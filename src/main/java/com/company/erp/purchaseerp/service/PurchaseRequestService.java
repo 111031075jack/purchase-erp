@@ -82,6 +82,22 @@ public class PurchaseRequestService {
         );
     }
 
+    public void updateRejected(long requestId, User requester, LocalDate neededByDate,
+                               String purpose, String remark, String currencyCode,
+                               List<PurchaseRequestItemDraft> items)
+            throws SQLException, PurchaseRequestValidationException {
+        requireRequester(requester);
+        if (neededByDate != null && neededByDate.isBefore(LocalDate.now())) {
+            throw new PurchaseRequestValidationException("需求日期不能早於今天");
+        }
+        String normalizedPurpose = requireText(purpose, "請輸入請購用途", 2, 500);
+        String normalizedRemark = optionalText(remark, "請購備註", 1000);
+        String normalizedCurrency = normalizeCurrency(currencyCode);
+        List<PurchaseRequestItemDraft> normalizedItems = validateAndNormalizeItems(items, normalizedCurrency);
+        purchaseRequestRepository.updateRejected(requestId, requester, neededByDate,
+                normalizedPurpose, normalizedRemark, normalizedCurrency, normalizedItems);
+    }
+
     private void requireRequester(User user)
             throws PurchaseRequestValidationException {
         if (user == null || !user.isActive()) {

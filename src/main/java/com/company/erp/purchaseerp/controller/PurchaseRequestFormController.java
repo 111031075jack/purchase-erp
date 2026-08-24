@@ -4,6 +4,9 @@ import com.company.erp.purchaseerp.model.CreatedPurchaseRequest;
 import com.company.erp.purchaseerp.model.CatalogItem;
 import com.company.erp.purchaseerp.model.PurchaseRequestItemDraft;
 import com.company.erp.purchaseerp.model.User;
+import com.company.erp.purchaseerp.model.PurchaseRequest;
+import com.company.erp.purchaseerp.model.PurchaseRequestItem;
+import com.company.erp.purchaseerp.repository.PurchaseRequestRepository;
 import com.company.erp.purchaseerp.service.PurchaseRequestService;
 import com.company.erp.purchaseerp.service.PurchaseRequestValidationException;
 import com.company.erp.purchaseerp.repository.CatalogItemRepository;
@@ -25,6 +28,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Button;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -34,6 +38,9 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class PurchaseRequestFormController {
+
+    @FXML private Label pageTitleLabel;
+    @FXML private Button saveButton;
 
     @FXML
     private Label requesterLabel;
@@ -157,6 +164,8 @@ public class PurchaseRequestFormController {
 
     private User currentUser;
     private CatalogItem selectedCatalogItem;
+    private PurchaseRequest editingRequest;
+    private final PurchaseRequestRepository purchaseRequestRepository = new PurchaseRequestRepository();
 
     @FXML
     private void initialize() {
@@ -188,6 +197,31 @@ public class PurchaseRequestFormController {
         configureAutoFilledFields();
         searchCatalogItems();
         updateTotal();
+    }
+
+    public void editRejected(PurchaseRequest request) {
+        if (request.getRequesterId() != currentUser.getId()
+                || request.getStatus() != com.company.erp.purchaseerp.model.PurchaseRequestStatus.REJECTED) {
+            showError("只有本人被退回的請購單可以修改"); return;
+        }
+        editingRequest = request;
+        pageTitleLabel.setText("修改退回請購單－" + request.getRequestNo());
+        saveButton.setText("儲存修改");
+        requestDateLabel.setText(request.getRequestDate().toString());
+        neededByDatePicker.setValue(request.getNeededByDate());
+        purposeArea.setText(request.getPurpose()); requestRemarkArea.setText(request.getRemark());
+        currencyComboBox.setValue(request.getCurrencyCode());
+        try {
+            items.setAll(purchaseRequestRepository.findItems(request.getId()).stream()
+                    .map(this::toDraft).toList());
+            updateTotal();
+        } catch (SQLException exception) { showError("無法載入原請購品項"); exception.printStackTrace(); }
+    }
+
+    private PurchaseRequestItemDraft toDraft(PurchaseRequestItem item) {
+        return new PurchaseRequestItemDraft(item.getCatalogItemId(), item.getItemCode(), item.getItemName(),
+                item.getSpecification(), item.getQuantity(), item.getUnit(), item.getEstimatedUnitPrice(),
+                item.getSuggestedSupplier(), item.getRemark());
     }
 
     private void configureAutoFilledFields() {
@@ -469,6 +503,15 @@ public class PurchaseRequestFormController {
         clearMessage();
 
         try {
+            if (editingRequest != null) {
+                purchaseRequestService.updateRejected(editingRequest.getId(), currentUser,
+                        neededByDatePicker.getValue(), purposeArea.getText(), requestRemarkArea.getText(),
+                        currencyComboBox.getValue(), items);
+                Alert updated = new Alert(Alert.AlertType.INFORMATION);
+                updated.setTitle("修改完成"); updated.setHeaderText("請購單號：" + editingRequest.getRequestNo());
+                updated.setContentText("修改已儲存。請返回「退回待修改」頁面確認後重新送出。");
+                updated.showAndWait(); showSuccess("修改已儲存"); return;
+            }
             CreatedPurchaseRequest created =
                     purchaseRequestService.createDraft(
                             currentUser,
@@ -504,7 +547,7 @@ public class PurchaseRequestFormController {
         try {
             FXMLLoader loader = new FXMLLoader(
                     PurchaseRequestFormController.class.getResource(
-                            "/com/company/erp/purchaseerp/hello-view.fxml"
+                            "/com/company/erp/purchaseerp/dashboard-view.fxml"
                     )
             );
 

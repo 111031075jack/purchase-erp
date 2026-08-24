@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?><?import javafx.scene.control.*?><?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.company.erp.purchaseerp.controller.PurchaseRequestDetailController" styleClass="root-layout">
+ <top><HBox alignment="CENTER_LEFT" spacing="15"><padding><Insets top="20" right="25" bottom="15" left="25"/></padding><Button text="← 返回主畫面" styleClass="secondary-button" onAction="#onBackClick"/><Label text="請購單明細" styleClass="page-title"/></HBox></top>
+ <center><ScrollPane fitToWidth="true" styleClass="transparent-scroll-pane"><VBox spacing="18"><padding><Insets top="5" right="25" bottom="30" left="25"/></padding>
+  <GridPane hgap="18" vgap="13" styleClass="form-card"><padding><Insets top="22" right="25" bottom="22" left="25"/></padding>
+   <Label text="請購單號" GridPane.rowIndex="0" GridPane.columnIndex="0"/><Label fx:id="requestNoLabel" styleClass="card-title" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+   <Label text="狀態" GridPane.rowIndex="0" GridPane.columnIndex="2"/><Label fx:id="statusLabel" styleClass="status-label" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+   <Label text="申請人" GridPane.rowIndex="1" GridPane.columnIndex="0"/><Label fx:id="requesterLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+   <Label text="申請部門" GridPane.rowIndex="1" GridPane.columnIndex="2"/><Label fx:id="departmentLabel" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+   <Label text="請購日期" GridPane.rowIndex="2" GridPane.columnIndex="0"/><Label fx:id="requestDateLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+   <Label text="需求日期" GridPane.rowIndex="2" GridPane.columnIndex="2"/><Label fx:id="neededDateLabel" GridPane.rowIndex="2" GridPane.columnIndex="3"/>
+   <Label text="用途" GridPane.rowIndex="3" GridPane.columnIndex="0"/><Label fx:id="purposeLabel" wrapText="true" maxWidth="700" GridPane.rowIndex="3" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
+   <Label text="備註" GridPane.rowIndex="4" GridPane.columnIndex="0"/><Label fx:id="remarkLabel" wrapText="true" maxWidth="700" GridPane.rowIndex="4" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
+  </GridPane>
+  <VBox fx:id="procurementBox" visible="false" managed="false" spacing="12" styleClass="form-card"><padding><Insets top="22" right="25" bottom="22" left="25"/></padding><Label text="採購處理資料" styleClass="section-title"/>
+   <GridPane hgap="18" vgap="12"><Label text="採購單號" GridPane.rowIndex="0" GridPane.columnIndex="0"/><Label fx:id="orderNoLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"/><Label text="實際供應商" GridPane.rowIndex="0" GridPane.columnIndex="2"/><Label fx:id="actualSupplierLabel" GridPane.rowIndex="0" GridPane.columnIndex="3"/><Label text="到貨倉庫" GridPane.rowIndex="1" GridPane.columnIndex="0"/><Label fx:id="receivingWarehouseLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/><Label text="預計到貨日" GridPane.rowIndex="1" GridPane.columnIndex="2"/><Label fx:id="expectedDeliveryLabel" GridPane.rowIndex="1" GridPane.columnIndex="3"/><Label text="採購處理人員" GridPane.rowIndex="2" GridPane.columnIndex="0"/><Label fx:id="procurementHandlerLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/><Label text="採購備註" GridPane.rowIndex="3" GridPane.columnIndex="0"/><Label fx:id="procurementNoteLabel" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1" GridPane.columnSpan="3"/></GridPane>
+  </VBox>
+  <VBox spacing="12" styleClass="form-card"><padding><Insets top="22" right="25" bottom="22" left="25"/></padding><Label text="品項明細" styleClass="section-title"/>
+   <TableView fx:id="itemTable" prefHeight="430"><columns><TableColumn fx:id="lineColumn" text="項次" prefWidth="55"/><TableColumn fx:id="codeColumn" text="品項代碼" prefWidth="130"/><TableColumn fx:id="nameColumn" text="品名" prefWidth="180"/><TableColumn fx:id="specificationColumn" text="規格" prefWidth="190"/><TableColumn fx:id="quantityColumn" text="數量" prefWidth="85"/><TableColumn fx:id="unitColumn" text="單位" prefWidth="70"/><TableColumn fx:id="unitPriceColumn" text="預估單價" prefWidth="110"/><TableColumn fx:id="amountColumn" text="預估金額" prefWidth="120"/><TableColumn fx:id="supplierColumn" text="建議供應商" prefWidth="160"/><TableColumn fx:id="itemRemarkColumn" text="備註" prefWidth="160"/></columns></TableView>
+   <Label fx:id="totalLabel" text="預估總額" styleClass="section-title"/>
+  </VBox>
+  <VBox spacing="12" styleClass="form-card"><padding><Insets top="22" right="25" bottom="22" left="25"/></padding><Label text="操作歷程" styleClass="section-title"/>
+   <TableView fx:id="historyTable" prefHeight="230"><columns><TableColumn fx:id="historyTimeColumn" text="時間" prefWidth="155"/><TableColumn fx:id="historyActorColumn" text="操作人員" prefWidth="130"/><TableColumn fx:id="historyActionColumn" text="動作" prefWidth="110"/><TableColumn fx:id="historyStatusColumn" text="狀態變化" prefWidth="190"/><TableColumn fx:id="historyCommentColumn" text="說明／退回原因" prefWidth="500"/></columns></TableView>
+  </VBox><Label fx:id="messageLabel" styleClass="error-label"/>
+ </VBox></ScrollPane></center>
+</BorderPane>

@@ -5,6 +5,12 @@ import com.company.erp.purchaseerp.model.CatalogImportRow;
 import com.company.erp.purchaseerp.model.CatalogImportStatus;
 import com.company.erp.purchaseerp.model.User;
 import com.company.erp.purchaseerp.repository.CatalogItemRepository;
+import com.company.erp.purchaseerp.repository.ProductTypeRepository;
+import com.company.erp.purchaseerp.repository.ProductCategoryRepository;
+import com.company.erp.purchaseerp.repository.MeasurementUnitRepository;
+import com.company.erp.purchaseerp.model.ProductType;
+import com.company.erp.purchaseerp.model.ProductCategory;
+import com.company.erp.purchaseerp.model.MeasurementUnit;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -21,6 +27,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class CatalogImportService {
 
@@ -33,13 +42,16 @@ public class CatalogImportService {
 
     private final CatalogItemRepository repository =
             new CatalogItemRepository();
+    private final ProductTypeRepository productTypeRepository=new ProductTypeRepository();
+    private final ProductCategoryRepository categoryRepository=new ProductCategoryRepository();
+    private final MeasurementUnitRepository unitRepository=new MeasurementUnitRepository();
 
     public CatalogImportPreview preview(User user, File file)
             throws CatalogImportException, SQLException {
         requirePermission(user);
         validateFile(file);
 
-        List<CatalogImportRow> parsedRows = readWorkbook(file);
+        List<CatalogImportRow> parsedRows = resolveReferences(readWorkbook(file));
         Set<String> codes = new HashSet<>();
         parsedRows.stream()
                 .filter(row -> row.getStatus() == CatalogImportStatus.READY)
@@ -57,6 +69,41 @@ public class CatalogImportService {
                 .toList();
 
         return summarize(checkedRows);
+    }
+
+    private List<CatalogImportRow> resolveReferences(List<CatalogImportRow> rows) throws SQLException {
+        Map<String,ProductType> types=productTypeRepository.findAll().stream().filter(ProductType::isActive)
+                .collect(Collectors.toMap(ProductType::getName,Function.identity()));
+        Map<String,ProductCategory> categories=categoryRepository.findAll().stream().filter(ProductCategory::isActive)
+                .filter(v->v.getName()!=null&&!v.getName().startsWith("待補名稱"))
+                .collect(Collectors.toMap(v->v.getLevel()+"|"+v.getCode(),Function.identity()));
+        Map<String,MeasurementUnit> units=unitRepository.findAll().stream().filter(MeasurementUnit::isActive)
+                .filter(v->v.getName()!=null&&!v.getName().startsWith("待補名稱"))
+                .collect(Collectors.toMap(MeasurementUnit::getCode,Function.identity()));
+        Set<String> paths=categoryRepository.findActivePathKeys();
+        return rows.stream().map(row->{
+            if(row.getStatus()==CatalogImportStatus.ERROR)return row;
+            List<String> errors=new ArrayList<>(); ProductType type=types.get(row.getCategory());
+            ProductCategory one=categories.get("1|"+row.getCategoryOneCode());
+            boolean noMiddle=row.getCategoryOneCode()!=null
+                    && row.getCategoryOneCode().equals(row.getCategoryTwoCode())
+                    && Set.of("A001","A003","A008").contains(row.getCategoryOneCode());
+            ProductCategory two=noMiddle?null:categories.get("2|"+row.getCategoryTwoCode());
+            ProductCategory three=categories.get("3|"+row.getCategoryThreeCode());
+            MeasurementUnit purchase=units.get(row.getUnit()),conversion=units.get(row.getConversionUnitCode());
+            if(type==null)errors.add("品項類型無對照："+row.getCategory());
+            if(one==null)errors.add("大分類無對照："+row.getCategoryOneCode());
+            if(!noMiddle&&two==null)errors.add("中分類無對照："+row.getCategoryTwoCode());
+            if(three==null)errors.add("小分類無對照："+row.getCategoryThreeCode());
+            String pathKey=row.getCategoryOneCode()+"|"+(noMiddle?"<NONE>":row.getCategoryTwoCode())+"|"+row.getCategoryThreeCode();
+            if(one!=null&&(noMiddle||two!=null)&&three!=null&&!paths.contains(pathKey))errors.add("三級分類組合不存在");
+            if(purchase==null)errors.add("採購單位無對照："+row.getUnit());
+            if(conversion==null)errors.add("轉換單位無對照："+row.getConversionUnitCode());
+            CatalogImportStatus status=errors.isEmpty()?CatalogImportStatus.READY:CatalogImportStatus.ERROR;
+            return row.withReferences(type==null?null:type.getId(),one==null?null:one.getId(),two==null?null:two.getId(),
+                    three==null?null:three.getId(),purchase==null?null:purchase.getId(),conversion==null?null:conversion.getId(),
+                    status,errors.isEmpty()?"資料與主檔對照通過":String.join("、",errors));
+        }).toList();
     }
 
     public int importReadyRows(User user, CatalogImportPreview preview)
@@ -152,7 +199,8 @@ public class CatalogImportService {
 
         return new CatalogImportRow(
                 excelRowNumber, itemCode, name, type, specification,
-                purchaseUnit, price, remark, status,
+                purchaseUnit, typeOne, typeTwo, typeThree, conversionUnit,
+                price, remark, null, null, null, null, null, null, status,
                 errors.isEmpty() ? "資料檢查通過" : String.join("、", errors)
         );
     }

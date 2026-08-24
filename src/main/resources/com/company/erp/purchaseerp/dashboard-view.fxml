@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.company.erp.purchaseerp.controller.DashboardController" styleClass="root-layout">
+ <left><VBox prefWidth="270" spacing="8" styleClass="sidebar">
+  <padding><Insets top="22" right="16" bottom="22" left="16"/></padding>
+  <Label text="請採管理系統" styleClass="sidebar-brand"/><Label text="功能選單" styleClass="sidebar-caption"/>
+  <TitledPane fx:id="purchaseGroup" text="請購作業" expanded="false" maxWidth="Infinity" styleClass="nav-group"><content><VBox spacing="4" styleClass="nav-submenu workflow-menu">
+   <Button fx:id="newRequestButton" text="① 建立請購單" maxWidth="Infinity" onAction="#onNewRequestClick"/>
+   <Button text="② 請購單管理" maxWidth="Infinity" onAction="#onRequestManagementClick"/>
+  </VBox></content></TitledPane>
+  <TitledPane fx:id="reviewGroup" text="審核與採購" expanded="false" maxWidth="Infinity" styleClass="nav-group"><content><VBox spacing="4" styleClass="nav-submenu workflow-menu">
+   <Button text="① 待審核請購單" maxWidth="Infinity" onAction="#onApprovalRequestsClick"/>
+   <Button text="② 已核准請購單" maxWidth="Infinity" onAction="#onApprovedRequestsClick"/>
+   <Button text="③ 採購處理中" maxWidth="Infinity" onAction="#onPurchasingRequestsClick"/>
+   <Button text="④ 已完成" maxWidth="Infinity" onAction="#onCompletedRequestsClick"/>
+  </VBox></content></TitledPane>
+  <TitledPane fx:id="receiptGroup" text="驗收入庫" expanded="false" maxWidth="Infinity" styleClass="nav-group"><content><VBox spacing="4" styleClass="nav-submenu workflow-menu">
+   <Button text="待驗收入庫" maxWidth="Infinity" onAction="#onPendingReceiptsClick"/>
+   <Button text="驗收異常清單" maxWidth="Infinity" onAction="#onReceiptExceptionsClick"/>
+   <Button text="採購入庫紀錄" maxWidth="Infinity" onAction="#onPurchaseReceiptTransactionsClick"/>
+  </VBox></content></TitledPane>
+  <TitledPane fx:id="inventoryGroup" text="庫存管理" expanded="false" maxWidth="Infinity" styleClass="nav-group"><content><VBox spacing="4" styleClass="nav-submenu">
+   <Button text="庫存查詢" maxWidth="Infinity" onAction="#onInventoryBalanceClick"/>
+   <Button text="庫存異動紀錄" maxWidth="Infinity" onAction="#onInventoryTransactionsClick"/>
+   <Button text="倉庫主檔" maxWidth="Infinity" onAction="#onWarehouseClick"/>
+   <Button text="期初庫存匯入" maxWidth="Infinity" onAction="#onOpeningBalanceClick"/>
+  </VBox></content></TitledPane>
+  <TitledPane fx:id="materialGroup" text="領料管理" expanded="false" maxWidth="Infinity" styleClass="nav-group"><content><VBox spacing="4" styleClass="nav-submenu">
+   <Button text="建立領料單" maxWidth="Infinity" onAction="#onNewMaterialRequestClick"/>
+   <Button text="我的領料單" maxWidth="Infinity" onAction="#onMyMaterialRequestsClick"/>
+   <Button text="退回待修改" maxWidth="Infinity" onAction="#onRejectedMaterialRequestsClick"/>
+   <Button text="領料單查詢" maxWidth="Infinity" onAction="#onAllMaterialRequestsClick"/>
+  </VBox></content></TitledPane>
+  <TitledPane fx:id="issueGroup" text="發料管理" expanded="false" maxWidth="Infinity" styleClass="nav-group"><content><VBox spacing="4" styleClass="nav-submenu">
+   <Button text="待發料單" maxWidth="Infinity" onAction="#onPendingIssuesClick"/>
+   <Button text="發料處理中" maxWidth="Infinity" onAction="#onIssuingClick"/>
+   <Button text="已完成發料" maxWidth="Infinity" onAction="#onCompletedIssuesClick"/>
+   <Button text="發料紀錄" maxWidth="Infinity" onAction="#onIssueTransactionsClick"/>
+  </VBox></content></TitledPane>
+  <TitledPane fx:id="masterDataGroup" text="主檔管理" expanded="false" maxWidth="Infinity" styleClass="nav-group"><content><VBox spacing="4" styleClass="nav-submenu">
+   <Button fx:id="organizationButton" text="組織與職稱" maxWidth="Infinity" onAction="#onOrganizationClick"/>
+   <Button fx:id="userManagementButton" text="使用者管理" maxWidth="Infinity" onAction="#onUserManagementClick"/>
+   <Button fx:id="catalogButton" text="品項主檔" maxWidth="Infinity" onAction="#onCatalogClick"/>
+   <Button fx:id="catalogReferenceButton" text="品項類型／分類／單位" maxWidth="Infinity" onAction="#onCatalogReferenceClick"/>
+   <Button fx:id="supplierButton" text="供應商主檔" maxWidth="Infinity" onAction="#onSupplierClick"/>
+  </VBox></content></TitledPane>
+  <Region VBox.vgrow="ALWAYS"/><Button text="返回系統選單" maxWidth="Infinity" onAction="#onSystemSelectorClick"/>
+  <Button text="登出" maxWidth="Infinity" styleClass="danger-button" onAction="#onLogoutClick"/>
+  <Button text="離開系統" maxWidth="Infinity" styleClass="danger-button" onAction="#onExitClick"/>
+ </VBox></left>
+ <center><ScrollPane fitToWidth="true" styleClass="transparent-scroll-pane"><VBox spacing="24" styleClass="dashboard-content">
+  <padding><Insets top="38" right="42" bottom="38" left="42"/></padding>
+  <VBox spacing="7"><Label fx:id="welcomeLabel" text="歡迎回來" styleClass="dashboard-title"/><Label fx:id="accountInfoLabel" wrapText="true" styleClass="dashboard-subtitle"/></VBox>
+  <Label text="常用作業" styleClass="section-title"/>
+  <FlowPane hgap="18" vgap="18" prefWrapLength="900">
+   <VBox prefWidth="260" spacing="10" styleClass="dashboard-card"><Label text="① 建立請購單" styleClass="card-title"/><Label text="從商品主檔選擇品項，建立並儲存請購草稿。" wrapText="true" styleClass="card-description"/><Button text="開始建立" styleClass="primary-button" onAction="#onNewRequestClick"/></VBox>
+   <VBox prefWidth="260" spacing="10" styleClass="dashboard-card"><Label text="② 處理草稿" styleClass="card-title"/><Label text="繼續處理尚未送出的請購資料。" wrapText="true" styleClass="card-description"/><Button text="查看草稿" styleClass="secondary-button" onAction="#onDraftRequestsClick"/></VBox>
+   <VBox prefWidth="260" spacing="10" styleClass="dashboard-card"><Label text="③ 查詢進度" styleClass="card-title"/><Label text="依狀態查詢請購單目前處理進度。" wrapText="true" styleClass="card-description"/><Button text="查詢請購單" styleClass="secondary-button" onAction="#onAllRequestsClick"/></VBox>
+  </FlowPane>
+  <VBox spacing="12" styleClass="notice-card"><Label text="目前開發進度" styleClass="card-title"/><Label text="已完成：登入與權限、使用者與組織主檔、品項與分類主檔、供應商主檔、Excel 匯入、請購草稿建立與清單查詢。" wrapText="true"/><Label text="下一階段：草稿編輯與送審、主管審核、採購處理流程。" wrapText="true"/></VBox>
+  <Label fx:id="messageLabel" text="" styleClass="error-label"/>
+ </VBox></ScrollPane></center>
+</BorderPane>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.company.erp.purchaseerp.controller.SystemSelectorController"
+            styleClass="system-selector-root">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="16" styleClass="system-selector-header">
+            <padding><Insets top="18" right="28" bottom="18" left="28"/></padding>
+            <VBox spacing="3">
+                <Label text="公司系統入口" styleClass="system-selector-brand"/>
+                <Label text="Company Application Portal" styleClass="system-selector-caption"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="登出" styleClass="secondary-button" onAction="#onLogoutClick"/>
+            <Button text="離開" styleClass="danger-button" onAction="#onExitClick"/>
+        </HBox>
+    </top>
+    <center>
+        <ScrollPane fitToWidth="true" styleClass="transparent-scroll-pane">
+            <VBox spacing="28" styleClass="system-selector-content">
+                <padding><Insets top="42" right="50" bottom="42" left="50"/></padding>
+                <VBox spacing="8">
+                    <Label fx:id="welcomeLabel" text="請選擇要使用的系統" styleClass="dashboard-title"/>
+                    <Label fx:id="accountInfoLabel" wrapText="true" styleClass="dashboard-subtitle"/>
+                </VBox>
+                <FlowPane hgap="22" vgap="22" prefWrapLength="1100">
+                    <VBox prefWidth="330" spacing="14" styleClass="system-card system-card-active">
+                        <Label text="請採" styleClass="system-card-tag"/>
+                        <Label text="請採管理系統" styleClass="system-card-title"/>
+                        <Label text="請購、審核、採購、驗收入庫、庫存、領料與發料作業。"
+                               wrapText="true" styleClass="card-description"/>
+                        <Region VBox.vgrow="ALWAYS"/>
+                        <Button text="進入系統 →" maxWidth="Infinity" styleClass="primary-button"
+                                onAction="#onPurchaseSystemClick"/>
+                    </VBox>
+                    <VBox prefWidth="330" spacing="14" styleClass="system-card system-card-disabled">
+                        <Label text="HR" styleClass="system-card-tag"/>
+                        <Label text="人資管理系統" styleClass="system-card-title"/>
+                        <Label text="人員、出勤與假勤管理，可於後續階段加入。" wrapText="true"
+                               styleClass="card-description"/>
+                        <Region VBox.vgrow="ALWAYS"/>
+                        <Button text="尚未開放" maxWidth="Infinity" disable="true"/>
+                    </VBox>
+                    <VBox prefWidth="330" spacing="14" styleClass="system-card system-card-disabled">
+                        <Label text="FIN" styleClass="system-card-tag"/>
+                        <Label text="財務管理系統" styleClass="system-card-title"/>
+                        <Label text="應付帳款、費用與財務報表，可於後續階段加入。" wrapText="true"
+                               styleClass="card-description"/>
+                        <Region VBox.vgrow="ALWAYS"/>
+                        <Button text="尚未開放" maxWidth="Infinity" disable="true"/>
+                    </VBox>
+                </FlowPane>
+                <Label fx:id="messageLabel" text="" styleClass="error-label"/>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

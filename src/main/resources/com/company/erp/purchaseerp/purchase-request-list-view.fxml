@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?><?import javafx.scene.control.*?><?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.company.erp.purchaseerp.controller.PurchaseRequestListController" styleClass="root-layout">
+ <top><HBox alignment="CENTER_LEFT" spacing="15"><padding><Insets top="20" right="25" bottom="15" left="25"/></padding>
+  <Button text="← 返回主畫面" styleClass="secondary-button" onAction="#onBackClick"/><VBox spacing="3"><Label fx:id="pageTitleLabel" text="請購單查詢" styleClass="page-title"/><Label fx:id="pageDescriptionLabel" text="查詢請購資料" styleClass="status-label"/></VBox>
+ </HBox></top>
+ <center><VBox spacing="12"><padding><Insets top="5" right="25" bottom="25" left="25"/></padding>
+  <Label fx:id="messageLabel" wrapText="true"/>
+  <HBox spacing="10" alignment="CENTER_LEFT" styleClass="form-card"><padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+   <TextField fx:id="searchField" promptText="搜尋單號、申請人、部門或用途" prefWidth="360" onAction="#onSearchClick"/>
+   <ComboBox fx:id="statusComboBox" prefWidth="150"/><Button text="搜尋" styleClass="primary-button" onAction="#onSearchClick"/>
+   <Button fx:id="clearButton" text="清除" styleClass="secondary-button" onAction="#onClearClick"/><Button fx:id="newRequestButton" text="新增請購單" styleClass="primary-button" onAction="#onNewRequestClick"/>
+   <Region HBox.hgrow="ALWAYS"/><Label fx:id="resultLabel" text="共 0 筆請購單"/>
+  </HBox>
+  <TableView fx:id="requestTable" VBox.vgrow="ALWAYS" minHeight="520"><columns>
+   <TableColumn fx:id="noColumn" text="請購單號" prefWidth="165"/><TableColumn fx:id="requesterColumn" text="申請人" prefWidth="120"/>
+   <TableColumn fx:id="departmentColumn" text="部門" prefWidth="180"/><TableColumn fx:id="requestDateColumn" text="申請日期" prefWidth="105"/>
+   <TableColumn fx:id="neededDateColumn" text="需求日期" prefWidth="105"/><TableColumn fx:id="purposeColumn" text="用途" prefWidth="260"/>
+   <TableColumn fx:id="totalColumn" text="預估總額" prefWidth="130"/><TableColumn fx:id="statusColumn" text="狀態" prefWidth="100"/>
+   <TableColumn fx:id="updatedColumn" text="最後更新" prefWidth="145"/><TableColumn fx:id="actionColumn" text="操作" prefWidth="285" sortable="false"/>
+  </columns></TableView>
+ </VBox></center>
+</BorderPane>

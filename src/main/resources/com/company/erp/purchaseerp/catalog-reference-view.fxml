@@ -42,12 +42,12 @@
                     </HBox>
                     <HBox spacing="10" alignment="CENTER_LEFT">
                         <ComboBox fx:id="categoryLevelComboBox" prefWidth="140"/>
-                        <ComboBox fx:id="categoryParentComboBox" prefWidth="260" promptText="選擇上層分類"/>
+                        <ComboBox fx:id="categoryParentComboBox" prefWidth="260" promptText="分類組合由商品資料維護" disable="true"/>
                         <TextField fx:id="categoryCodeField" prefWidth="150" promptText="分類代碼"/>
                         <TextField fx:id="categoryNameField" prefWidth="240" promptText="分類名稱"/>
                         <Button text="新增分類" styleClass="primary-button" onAction="#onCreateCategoryClick"/>
                     </HBox>
-                    <Label text="大分類不需要上層；中分類選大分類；小分類選中分類。代碼建立後不可修改。" wrapText="true"/>
+                    <Label text="每個層級與代碼只保留一筆；有效的大／中／小組合由商品分類組合管理。代碼建立後不可修改。" wrapText="true"/>
                     <TableView fx:id="categoryTable" VBox.vgrow="ALWAYS" minHeight="450"><columns>
                         <TableColumn fx:id="categoryLevelColumn" text="層級" prefWidth="90"/>
                         <TableColumn fx:id="categoryCodeColumn" text="分類代碼" prefWidth="130"/>

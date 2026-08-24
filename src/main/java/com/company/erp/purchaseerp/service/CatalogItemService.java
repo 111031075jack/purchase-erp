@@ -3,6 +3,9 @@ package com.company.erp.purchaseerp.service;
 import com.company.erp.purchaseerp.model.CatalogItem;
 import com.company.erp.purchaseerp.model.Supplier;
 import com.company.erp.purchaseerp.model.User;
+import com.company.erp.purchaseerp.model.ProductType;
+import com.company.erp.purchaseerp.model.ProductCategory;
+import com.company.erp.purchaseerp.model.MeasurementUnit;
 import com.company.erp.purchaseerp.repository.CatalogItemRepository;
 import com.company.erp.purchaseerp.repository.SupplierRepository;
 
@@ -12,6 +15,41 @@ import java.sql.SQLException;
 import java.util.Locale;
 
 public class CatalogItemService {
+    public long createWithReferences(User user,String itemCode,String itemName,
+            ProductType productType,ProductCategory one,ProductCategory two,ProductCategory three,
+            String specification,MeasurementUnit purchaseUnit,MeasurementUnit conversionUnit,
+            String priceText,String currencyCode,Supplier supplier,String remark)
+            throws SQLException,CatalogItemManagementException {
+        requireManager(user); validateReferences(productType,one,two,three,purchaseUnit,conversionUnit);
+        return catalogItemRepository.insertWithReferences(normalizeCode(itemCode),requiredText(itemName,"品名",1,200),
+                productType.getName(),optionalText(specification,"規格",500),purchaseUnit.getCode(),parsePrice(priceText),
+                normalizeCurrency(currencyCode),validateSupplier(supplier),optionalText(remark,"備註",1000),
+                productType.getId(),one.getId(),two.getId()==0?null:two.getId(),three.getId(),purchaseUnit.getId(),conversionUnit.getId());
+    }
+
+    public void updateWithReferences(User user,CatalogItem item,String itemName,
+            ProductType productType,ProductCategory one,ProductCategory two,ProductCategory three,
+            String specification,MeasurementUnit purchaseUnit,MeasurementUnit conversionUnit,
+            String priceText,String currencyCode,Supplier supplier,String remark)
+            throws SQLException,CatalogItemManagementException {
+        requireManager(user);if(item==null)throw new CatalogItemManagementException("請選擇要修改的品項");
+        validateReferences(productType,one,two,three,purchaseUnit,conversionUnit);
+        catalogItemRepository.updateWithReferences(item.getId(),requiredText(itemName,"品名",1,200),productType.getName(),
+                optionalText(specification,"規格",500),purchaseUnit.getCode(),parsePrice(priceText),normalizeCurrency(currencyCode),
+                validateSupplier(supplier),optionalText(remark,"備註",1000),productType.getId(),one.getId(),two.getId()==0?null:two.getId(),
+                three.getId(),purchaseUnit.getId(),conversionUnit.getId());
+    }
+
+    private void validateReferences(ProductType type,ProductCategory one,ProductCategory two,ProductCategory three,
+                                    MeasurementUnit purchase,MeasurementUnit conversion)
+            throws CatalogItemManagementException {
+        if(type==null||!type.isActive())throw new CatalogItemManagementException("請選擇有效的品項類型");
+        if(one==null||one.getLevel()!=1||!one.isActive())throw new CatalogItemManagementException("請選擇有效的大分類");
+        if(two==null||two.getLevel()!=2||!two.isActive())throw new CatalogItemManagementException("請選擇有效的中分類或未細分");
+        if(three==null||three.getLevel()!=3||!three.isActive())throw new CatalogItemManagementException("請選擇有效的小分類");
+        if(purchase==null||!purchase.isActive())throw new CatalogItemManagementException("請選擇有效的採購單位");
+        if(conversion==null||!conversion.isActive())throw new CatalogItemManagementException("請選擇有效的轉換單位");
+    }
 
     private static final BigDecimal MAX_MONEY =
             new BigDecimal("9999999999999.99");

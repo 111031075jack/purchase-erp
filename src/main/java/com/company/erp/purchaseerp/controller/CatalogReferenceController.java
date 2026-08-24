@@ -104,7 +104,7 @@ public class CatalogReferenceController {
     private void configureOptions() {
         categoryStatusComboBox.getItems().setAll("啟用", "停用", "全部");
         unitStatusComboBox.getItems().setAll("啟用", "停用", "全部");
-        categoryStatusComboBox.setValue("全部"); unitStatusComboBox.setValue("全部");
+        categoryStatusComboBox.setValue("啟用"); unitStatusComboBox.setValue("啟用");
         categoryStatusComboBox.valueProperty().addListener((o,a,b) -> filterCategories());
         unitStatusComboBox.valueProperty().addListener((o,a,b) -> filterUnits());
         categoryLevelComboBox.getItems().setAll("1－大分類", "2－中分類", "3－小分類");
@@ -240,12 +240,9 @@ public class CatalogReferenceController {
         unitTable.getItems().setAll(result); unitResultLabel.setText("顯示 " + result.size() + " 筆單位");
     }
     private void updateParentChoices() {
-        int level = selectedLevel(); ProductCategory selected = categoryParentComboBox.getValue();
-        if (level == 1) { categoryParentComboBox.getItems().clear(); categoryParentComboBox.setValue(null); categoryParentComboBox.setDisable(true); return; }
-        categoryParentComboBox.setDisable(false); categoryParentComboBox.getItems().setAll(categories.stream()
-                .filter(ProductCategory::isActive).filter(v -> v.getLevel() == level - 1).toList());
-        if (selected != null && categoryParentComboBox.getItems().contains(selected)) categoryParentComboBox.setValue(selected);
-        else categoryParentComboBox.setValue(null);
+        categoryParentComboBox.getItems().clear();
+        categoryParentComboBox.setValue(null);
+        categoryParentComboBox.setDisable(true);
     }
     private int selectedLevel() { String value = categoryLevelComboBox.getValue(); return value == null ? 1 : Character.digit(value.charAt(0), 10); }
     private boolean matchesStatus(boolean active, String status) { return "全部".equals(status) || (active && "啟用".equals(status)) || (!active && "停用".equals(status)); }
@@ -256,7 +253,7 @@ public class CatalogReferenceController {
     }
 
     @FXML private void onBackButtonClick() {
-        try { Parent root = new FXMLLoader(getClass().getResource("/com/company/erp/purchaseerp/hello-view.fxml")).load();
+        try { Parent root = new FXMLLoader(getClass().getResource("/com/company/erp/purchaseerp/dashboard-view.fxml")).load();
             Scene scene = categoryTable.getScene(); scene.setRoot(root); ((Stage) scene.getWindow()).setTitle("請採管理系統"); }
         catch (IOException e) { error("無法返回主畫面"); e.printStackTrace(); }
     }

@@ -28,6 +28,66 @@ public class ProductCategoryRepository {
         return result;
     }
 
+    public List<ProductCategory> findAllowedChildren(long parentId, int childLevel)
+            throws SQLException {
+        String joinColumn = childLevel == 2 ? "path.level_two_id" : "path.level_three_id";
+        String parentColumn = childLevel == 2 ? "path.level_one_id" : "path.level_two_id";
+        String sql = """
+                SELECT DISTINCT child.id,child.category_code,child.category_name,
+                       child.category_level,child.parent_id,child.active,
+                       NULL parent_code,NULL parent_name
+                FROM catalog_category_paths path
+                JOIN product_categories child ON child.id=
+                """ + joinColumn + " WHERE " + parentColumn + "=? AND path.active=TRUE AND child.active=TRUE ORDER BY child.category_code";
+        List<ProductCategory> result=new ArrayList<>();
+        try(Connection connection=DatabaseConnection.getConnection();PreparedStatement statement=connection.prepareStatement(sql)){
+            statement.setLong(1,parentId);try(ResultSet rs=statement.executeQuery()){while(rs.next())result.add(map(rs));}
+        }
+        return result;
+    }
+
+    public java.util.Set<String> findActivePathKeys() throws SQLException {
+        String sql="""
+                SELECT one_value.category_code,two_value.category_code,three_value.category_code
+                FROM catalog_category_paths path
+                JOIN product_categories one_value ON one_value.id=path.level_one_id
+                JOIN product_categories two_value ON two_value.id=path.level_two_id
+                JOIN product_categories three_value ON three_value.id=path.level_three_id
+                WHERE path.active=TRUE
+                """;
+        java.util.Set<String> result=new java.util.HashSet<>();
+        try(Connection c=DatabaseConnection.getConnection();PreparedStatement s=c.prepareStatement(sql);ResultSet r=s.executeQuery()){
+            while(r.next())result.add(r.getString(1)+"|"+
+                    (r.getString(2)==null?"<NONE>":r.getString(2))+"|"+r.getString(3));
+        }
+        return result;
+    }
+
+    public boolean hasNoMiddlePath(long levelOneId) throws SQLException {
+        String sql="SELECT 1 FROM catalog_category_paths WHERE level_one_id=? AND level_two_id IS NULL AND active=TRUE LIMIT 1";
+        try(Connection c=DatabaseConnection.getConnection();PreparedStatement s=c.prepareStatement(sql)){
+            s.setLong(1,levelOneId);try(ResultSet r=s.executeQuery()){return r.next();}
+        }
+    }
+
+    public List<ProductCategory> findAllowedLevelThree(long levelOneId, Long levelTwoId)
+            throws SQLException {
+        String sql="""
+                SELECT DISTINCT child.id,child.category_code,child.category_name,
+                       child.category_level,child.parent_id,child.active,
+                       NULL parent_code,NULL parent_name
+                FROM catalog_category_paths path
+                JOIN product_categories child ON child.id=path.level_three_id
+                WHERE path.level_one_id=? AND
+                """ + (levelTwoId==null?" path.level_two_id IS NULL ":" path.level_two_id=? ")+
+                " AND path.active=TRUE AND child.active=TRUE ORDER BY child.category_code";
+        List<ProductCategory> result=new ArrayList<>();
+        try(Connection c=DatabaseConnection.getConnection();PreparedStatement s=c.prepareStatement(sql)){
+            s.setLong(1,levelOneId);if(levelTwoId!=null)s.setLong(2,levelTwoId);
+            try(ResultSet r=s.executeQuery()){while(r.next())result.add(map(r));}
+        }return result;
+    }
+
     public long insert(String code, String name, int level, Long parentId)
             throws SQLException {
         String sql = """

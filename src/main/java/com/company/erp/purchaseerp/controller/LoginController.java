@@ -69,6 +69,9 @@ public class LoginController {
             );
 
             e.printStackTrace();
+        } catch (IllegalStateException e) {
+            messageLabel.setText(e.getMessage());
+            e.printStackTrace();
         }
 
     }
@@ -77,7 +80,7 @@ public class LoginController {
         try{
             FXMLLoader loader = new FXMLLoader(
                     LoginController.class.getResource(
-                            "/com/company/erp/purchaseerp/hello-view.fxml"
+                            "/com/company/erp/purchaseerp/system-selector-view.fxml"
                     )
             );
 
@@ -87,7 +90,7 @@ public class LoginController {
             scene.setRoot(mainRoot);
 
             Stage stage = (Stage)scene.getWindow();
-            stage.setTitle("請採管理系統");
+            stage.setTitle("公司系統入口");
             WindowManager.showWorkspaceWindow(stage);
 
         } catch (IOException e) {

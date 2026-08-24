@@ -83,8 +83,15 @@
                                 <Label text="品名"/>
                                 <TextField fx:id="itemNameField"/>
 
-                                <Label text="分類"/>
-                                <TextField fx:id="categoryField" promptText="選填"/>
+                                <Label text="品項類型"/>
+                                <ComboBox fx:id="productTypeComboBox" maxWidth="Infinity" promptText="請選擇品項類型"/>
+
+                                <Label text="大分類"/>
+                                <ComboBox fx:id="categoryOneComboBox" maxWidth="Infinity" promptText="請選擇大分類"/>
+                                <Label text="中分類"/>
+                                <ComboBox fx:id="categoryTwoComboBox" maxWidth="Infinity" promptText="先選大分類"/>
+                                <Label text="小分類"/>
+                                <ComboBox fx:id="categoryThreeComboBox" maxWidth="Infinity" promptText="先選中分類"/>
 
                                 <Label text="規格"/>
                                 <TextArea fx:id="specificationArea"
@@ -94,8 +101,12 @@
 
                                 <HBox spacing="12">
                                     <VBox spacing="7" HBox.hgrow="ALWAYS">
-                                        <Label text="單位"/>
-                                        <TextField fx:id="unitField" promptText="台、個、箱"/>
+                                        <Label text="採購單位"/>
+                                        <ComboBox fx:id="purchaseUnitComboBox" maxWidth="Infinity" promptText="請選擇"/>
+                                    </VBox>
+                                    <VBox spacing="7" HBox.hgrow="ALWAYS">
+                                        <Label text="轉換單位"/>
+                                        <ComboBox fx:id="conversionUnitComboBox" maxWidth="Infinity" promptText="請選擇"/>
                                     </VBox>
                                     <VBox spacing="7" HBox.hgrow="ALWAYS">
                                         <Label text="參考價格"/>

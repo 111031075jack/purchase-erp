@@ -125,14 +125,18 @@ public class HelloController {
         boolean administrator =
                 currentUser.isAdmin();
 
-        userManagementButton.setVisible(administrator);
-        userManagementButton.setManaged(administrator);
+        if (userManagementButton != null) {
+            userManagementButton.setVisible(administrator);
+            userManagementButton.setManaged(administrator);
+        }
 
         boolean canCreatePurchaseRequest =
                 currentUser.hasRole("REQUESTER") || administrator;
 
-        purchaseRequestButton.setVisible(canCreatePurchaseRequest);
-        purchaseRequestButton.setManaged(canCreatePurchaseRequest);
+        if (purchaseRequestButton != null) {
+            purchaseRequestButton.setVisible(canCreatePurchaseRequest);
+            purchaseRequestButton.setManaged(canCreatePurchaseRequest);
+        }
 
         departmentManagementBox.setVisible(administrator);
         departmentManagementBox.setManaged(administrator);
@@ -163,6 +167,20 @@ public class HelloController {
         loadDepartments();
         loadPositions();
 
+    }
+
+    @FXML
+    private void onBackToDashboardClick() {
+        try {
+            Parent root = new FXMLLoader(HelloController.class.getResource(
+                    "/com/company/erp/purchaseerp/dashboard-view.fxml")).load();
+            Scene scene = departmentTable.getScene();
+            scene.setRoot(root);
+            ((Stage) scene.getWindow()).setTitle("請採管理系統");
+        } catch (IOException exception) {
+            showError("無法返回主畫面", exception.getMessage());
+            exception.printStackTrace();
+        }
     }
 
     private void configurePositionTable() {
@@ -686,6 +704,19 @@ public class HelloController {
                     "無法開啟新增請購單畫面",
                     exception.getMessage()
             );
+            exception.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void onPurchaseRequestListButtonClick() {
+        try {
+            Parent root = new FXMLLoader(HelloController.class.getResource(
+                    "/com/company/erp/purchaseerp/purchase-request-list-view.fxml")).load();
+            Scene scene = logoutButton.getScene(); scene.setRoot(root);
+            ((Stage) scene.getWindow()).setTitle("請採管理系統－請購單清單");
+        } catch (IOException exception) {
+            showError("無法開啟請購單清單", exception.getMessage());
             exception.printStackTrace();
         }
     }

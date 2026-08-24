@@ -956,7 +956,7 @@ public class UserManagementController {
         try {
             FXMLLoader loader = new FXMLLoader(
                     UserManagementController.class.getResource(
-                            "/com/company/erp/purchaseerp/hello-view.fxml"
+                            "/com/company/erp/purchaseerp/dashboard-view.fxml"
                     )
             );
 
